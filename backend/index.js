@@ -5,6 +5,7 @@ import express from 'express';
 import { WebSocket, WebSocketServer } from 'ws';
 import { v4 as uuidv4 } from 'uuid';
 import * as database from './database.js';
+import { validateUserPreferences } from '../shared/battlePreferences.js';
 
 const app = express();
 app.disable('x-powered-by');
@@ -177,6 +178,18 @@ apiRouter.get('/auth/me', verifyAuth, async (req, res) => {
     email: req.user.email,
     username: req.user.username,
   });
+});
+
+apiRouter.get('/auth/preferences', verifyAuth, async (req, res) => {
+  const preferences = await database.getUserPreferences(req.user);
+  res.set('Cache-Control', 'no-store').status(200).send(preferences);
+});
+
+apiRouter.put('/auth/preferences', verifyAuth, async (req, res) => {
+  const error = validateUserPreferences(req.body);
+  if (error) return res.status(400).send({ msg: error });
+  const preferences = await database.updateUserPreferences({ email: req.user.email, preferences: req.body });
+  res.set('Cache-Control', 'no-store').status(200).send(preferences);
 });
 
 // Get User Tanks

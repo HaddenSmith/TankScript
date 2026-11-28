@@ -82,6 +82,20 @@ export async function removeUserAuth(user) {
     );
 }
 
+export async function updateUserPreferences(user) {
+    const userDoc = await usersCollection.findOneAndUpdate(
+        { email: user.email },
+        { $set: { 'preferences.battle': user.preferences.battle } },
+        { returnDocument: 'after', projection: { _id: 0, preferences: 1 } }
+    );
+    return userDoc?.preferences ?? {};
+}
+
+export async function getUserPreferences(user) {
+    const userDoc = await usersCollection.findOne({ email: user.email }, { projection: { _id: 0, preferences: 1 } });
+    return userDoc?.preferences ?? {};
+}
+
 // TANK OPERATIONS
 
 function readTank(document) {

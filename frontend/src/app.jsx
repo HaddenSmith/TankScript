@@ -115,7 +115,7 @@ export default function App() {
           <Route path="/login" element={authLoading ? null : isLoggedIn ? <Navigate to="/tank-editor" replace /> : <Login onUsernameChange={setUsername} />} />
           <Route path="/register" element={authLoading ? null : isLoggedIn ? <Navigate to="/tank-editor" replace /> : <Register onUsernameChange={setUsername} />} />
           <Route path="/tank-editor" element={authLoading ? null : isLoggedIn ? <TankEditor username={username} /> : <LoginRequired />} />
-          <Route path="/battle" element={authLoading ? null : isLoggedIn ? <Battle username={username} /> : <LoginRequired />} />
+          <Route path="/battle" element={authLoading ? null : isLoggedIn ? <Battle key={username} username={username} /> : <LoginRequired />} />
           <Route path="/about" element={<About />} />
           <Route path="*" element={<NotFound />} />
         </Routes>

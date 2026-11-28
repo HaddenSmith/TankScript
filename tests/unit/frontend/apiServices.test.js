@@ -3,9 +3,25 @@ import {
   deleteTank,
   generateTankNames,
   getCurrentUser,
+  getUserPreferences,
+  updateUserPreferences,
 } from '../../../frontend/src/services/api.js';
 
 describe('frontend API service', () => {
+  test('loads and saves preferences through the existing result format, forwarding cancellation', async () => {
+    const preferences = { battle: { arenaSize: 12 } };
+    const signal = new AbortController().signal;
+    const fetch = jest.spyOn(globalThis, 'fetch').mockResolvedValue({ ok: true, status: 200, json: async () => preferences });
+    await expect(getUserPreferences({ signal })).resolves.toMatchObject({ ok: true, data: preferences });
+    expect(fetch).toHaveBeenLastCalledWith('/api/auth/preferences', { signal });
+    await expect(updateUserPreferences(preferences, { signal })).resolves.toMatchObject({ ok: true, data: preferences });
+    expect(fetch).toHaveBeenLastCalledWith('/api/auth/preferences', {
+      method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(preferences), signal,
+    });
+    fetch.mockRejectedValue(new Error('offline'));
+    await expect(getUserPreferences()).resolves.toMatchObject({ ok: false, status: 0 });
+    await expect(updateUserPreferences(preferences)).resolves.toMatchObject({ ok: false, status: 0 });
+  });
   afterEach(() => {
     jest.restoreAllMocks();
   });

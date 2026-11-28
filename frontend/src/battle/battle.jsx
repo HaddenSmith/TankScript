@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { getAllTanks } from '../services/api';
+import { getAllTanks, getUserPreferences, updateUserPreferences } from '../services/api';
+import { DEFAULT_BATTLE_PREFERENCES, MIN_STARTING_HEALTH, MAX_STARTING_HEALTH, isBattleTankReference } from '../../../shared/battlePreferences.js';
+import { communityTankOption, restoreBattlePreferences } from './battlePreferences.js';
 import { builtInTanks } from '../game/builtInTanks/builtInTanks';
 import { BattleEngine } from '../game/engine/battleEngine.js';
 import { TANK_SCRIPT_LIMITS, TankScriptCompileError, TankScriptExecutionError, validateTankSource } from '../game/tank-script/shared/tankScriptRunnerProtocol.js';
@@ -17,9 +19,10 @@ import {
 } from '../game/battleController.js';
 import { createBattleEventsFromSnapshots, createBattleStateSnapshot } from '../game/battleState.js';
 
-const DEFAULT_ARENA_SIZE = 12;
-const DEFAULT_STARTING_HEALTH = 3;
-const DEFAULT_TICK_INTERVAL_SECONDS = 0.5;
+const DEFAULT_ARENA_SIZE = DEFAULT_BATTLE_PREFERENCES.arenaSize;
+const DEFAULT_STARTING_HEALTH = DEFAULT_BATTLE_PREFERENCES.startingHealth;
+const DEFAULT_TICK_INTERVAL_SECONDS = DEFAULT_BATTLE_PREFERENCES.battleSpeed;
+const PREFERENCE_REQUEST_TIMEOUT_MS = 8000;
 const MAX_BATTLE_EVENTS = 50;
 const BUILT_IN_DIFFICULTY_ORDER = {
   easy: 0,
@@ -55,10 +58,12 @@ export function Battle({ username }) {
   const [participants, setParticipants] = useState([]);
   const [arenaSize, setArenaSize] = useState(DEFAULT_ARENA_SIZE);
   const [startingHealth, setStartingHealth] = useState(DEFAULT_STARTING_HEALTH);
-  const [wallsEnabled, setWallsEnabled] = useState(false);
-  const [powerupsEnabled, setPowerupsEnabled] = useState(false);
+  const [wallsEnabled, setWallsEnabled] = useState(DEFAULT_BATTLE_PREFERENCES.enableWalls);
+  const [powerupsEnabled, setPowerupsEnabled] = useState(DEFAULT_BATTLE_PREFERENCES.enablePowerups);
   const [tickIntervalSeconds, setTickIntervalSeconds] = useState(DEFAULT_TICK_INTERVAL_SECONDS);
   const [loadError, setLoadError] = useState('');
+  const [setupLoading, setSetupLoading] = useState(true);
+  const [preferenceNotice, setPreferenceNotice] = useState('');
   const [battlePhase, setBattlePhase] = useState('ready');
   const [battleError, setBattleError] = useState('');
   const [loadingMessage, setLoadingMessage] = useState('');
@@ -69,25 +74,60 @@ export function Battle({ username }) {
   const activeBattleRef = useRef(null);
   const nextEffectIdRef = useRef(1);
   const nextJavaTankId = useRef(1);
+  const preferenceSaveRef = useRef(null);
 
   useEffect(() => {
     let active = true;
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), PREFERENCE_REQUEST_TIMEOUT_MS);
+    resetBattle();
     setSavedTanks([]);
+    setJavaTankOptions([]);
+    setParticipants([]);
+    setArenaSize(DEFAULT_ARENA_SIZE);
+    setStartingHealth(DEFAULT_STARTING_HEALTH);
+    setTickIntervalSeconds(DEFAULT_TICK_INTERVAL_SECONDS);
+    setWallsEnabled(DEFAULT_BATTLE_PREFERENCES.enableWalls);
+    setPowerupsEnabled(DEFAULT_BATTLE_PREFERENCES.enablePowerups);
     setLoadError('');
+    setPreferenceNotice('');
+    setSetupLoading(true);
 
-    getAllTanks().then((result) => {
+    Promise.all([
+      getAllTanks({ signal: controller.signal }),
+      getUserPreferences({ signal: controller.signal }),
+    ]).then(([tanks, preferences]) => {
       if (!active) return;
-
-      if (!result.ok) {
-        setLoadError(result.error);
-        return;
+      const availableTanks = tanks.ok ? tanks.data.filter(tank => JAVA_DEBUGGER_ENABLED || tank.language !== 'java') : [];
+      setSavedTanks(availableTanks);
+      if (!tanks.ok) setLoadError(tanks.error);
+      if (!preferences.ok) {
+        setPreferenceNotice('Could not load your saved setup. You can use the default settings.');
+      } else if (preferences.data?.battle) {
+        const restored = restoreBattlePreferences(preferences.data, [
+          ...OFFICIAL_TANK_OPTIONS, ...availableTanks.map(communityTankOption),
+        ]);
+        setArenaSize(restored.settings.arenaSize);
+        setStartingHealth(restored.settings.startingHealth);
+        setTickIntervalSeconds(restored.settings.battleSpeed);
+        setWallsEnabled(restored.settings.enableWalls);
+        setPowerupsEnabled(restored.settings.enablePowerups);
+        setParticipants(restored.participants);
+        if (restored.invalid) setPreferenceNotice('Your saved setup was invalid. Using the default settings.');
+        else if (restored.skippedTanks) setPreferenceNotice('Some saved tanks are no longer available and were skipped.');
       }
-
-      setSavedTanks(result.data.filter(tank => JAVA_DEBUGGER_ENABLED || tank.language !== 'java'));
-    });
+      setSetupLoading(false);
+    }).catch(() => {
+      if (!active) return;
+      setPreferenceNotice('Could not load your saved setup. You can use the default settings.');
+      setSetupLoading(false);
+    }).finally(() => window.clearTimeout(timeout));
 
     return () => {
       active = false;
+      controller.abort();
+      window.clearTimeout(timeout);
+      cancelPreferenceSave();
     };
   }, [username]);
 
@@ -98,11 +138,7 @@ export function Battle({ username }) {
         first.ownerUsername.localeCompare(second.ownerUsername, undefined, { sensitivity: 'base' }) ||
         first.id.localeCompare(second.id)
       ))
-      .map((tank) => ({
-        id: `saved:${JSON.stringify([tank.ownerUsername, tank.id])}`,
-        label: `${tank.name} (${tank.ownerUsername})`,
-        definition: tank,
-      }))
+      .map(communityTankOption)
   ), [savedTanks]);
   const participantQuantities = useMemo(() => (
     participants.reduce((quantities, participant) => {
@@ -114,7 +150,7 @@ export function Battle({ username }) {
   const hasValidSelections = participants.length >= 2;
   const maxParticipants = maxBattleParticipants(arenaSize);
   const javaParticipantCount = participants.filter(participant => participant.definition.language === 'java').length;
-  const canStartBattle = hasValidSelections && participants.length <= maxParticipants && javaParticipantCount <= MAX_JAVA_BATTLE_TANKS;
+  const canStartBattle = !setupLoading && hasValidSelections && participants.length <= maxParticipants && javaParticipantCount <= MAX_JAVA_BATTLE_TANKS;
   const participantCount = participants.length;
   const tickIntervalLabel = tickIntervalSeconds === 1
     ? '1.0'
@@ -175,6 +211,7 @@ export function Battle({ username }) {
       reportedErrors: new Map(),
     };
     activeBattleRef.current = battle;
+    saveBattlePreferences();
     setActiveEffects([]);
     setBattleError('');
     setLoadingMessage('');
@@ -224,6 +261,35 @@ export function Battle({ username }) {
         reportBattleError(error);
       }
     }
+  }
+
+  function cancelPreferenceSave() {
+    const request = preferenceSaveRef.current;
+    preferenceSaveRef.current = null;
+    if (!request) return;
+    window.clearTimeout(request.timeout);
+    request.controller.abort();
+  }
+
+  function saveBattlePreferences() {
+    cancelPreferenceSave();
+    setPreferenceNotice('');
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), PREFERENCE_REQUEST_TIMEOUT_MS);
+    const request = { controller, timeout };
+    preferenceSaveRef.current = request;
+    // Local Java uploads have temporary IDs and must be imported again after a reload.
+    const lastSelectedTanks = participants.map(participant => participant.id).filter(isBattleTankReference);
+    updateUserPreferences({ battle: {
+      arenaSize, startingHealth, battleSpeed: tickIntervalSeconds,
+      enableWalls: wallsEnabled, enablePowerups: powerupsEnabled, lastSelectedTanks,
+    } }, { signal: controller.signal }).then(result => {
+      if (preferenceSaveRef.current !== request) return;
+      if (!result.ok) setPreferenceNotice('Could not save your setup. This battle can still run; try again when connected.');
+    }).finally(() => {
+      window.clearTimeout(timeout);
+      if (preferenceSaveRef.current === request) preferenceSaveRef.current = null;
+    });
   }
 
   const removeActiveEffect = useCallback((effectId) => {
@@ -438,6 +504,8 @@ export function Battle({ username }) {
       <h1>Battle Arena</h1>
 
       <section className="battle-setup" aria-labelledby="setup-heading">
+        {setupLoading && <p className="battle-field-help" role="status">Loading your saved battle setup…</p>}
+        {preferenceNotice && <p className="battle-field-help" role="status">{preferenceNotice}</p>}
         {setupCollapsed ? (
           <div className="battle-setup-summary">
             <div>
@@ -458,7 +526,7 @@ export function Battle({ username }) {
             <p className="battle-label">BATTLE CONTROL</p>
             <h2 id="setup-heading">Battle Setup</h2>
             <form onSubmit={handleStartBattle}>
-              <fieldset>
+              <fieldset disabled={setupLoading}>
                 <div className="battle-field mb-3">
                   <div className="battle-roster-heading">
                     <h3>Tanks</h3>
@@ -489,7 +557,7 @@ export function Battle({ username }) {
                       <h4>Community Tanks</h4>
                     </li>
                     {communityTankOptions.length === 0 && !loadError ? (
-                      <li className="battle-tank-empty">No community tanks available yet.</li>
+                      <li className="battle-tank-empty">{setupLoading ? 'Loading community tanks…' : 'No community tanks available yet.'}</li>
                     ) : communityTankOptions.map(renderTankOption)}
                     <li className="battle-tank-group-heading">
                       <h4>Official Tanks</h4>
@@ -538,8 +606,8 @@ export function Battle({ username }) {
                       id="starting-health"
                       name="starting-health"
                       type="range"
-                      min="1"
-                      max="5"
+                      min={MIN_STARTING_HEALTH}
+                      max={MAX_STARTING_HEALTH}
                       step="1"
                       value={startingHealth}
                       onChange={handleStartingHealthChange}

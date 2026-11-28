@@ -69,7 +69,7 @@ work=$(mktemp -d)
 trap 'rm -rf -- "$work"' EXIT
 payload=$work/release
 archive=$work/release.tar.gz
-mkdir -p "$payload/backend"
+mkdir -p "$payload/backend" "$payload/shared"
 
 (
     cd "$repo"
@@ -78,6 +78,7 @@ mkdir -p "$payload/backend"
 
     cp backend/package.json backend/package-lock.json "$payload/"
     cp backend/index.js backend/database.js backend/mongoConfig.js "$payload/backend/"
+    cp shared/battlePreferences.js "$payload/shared/"
 )
 
 # PM2 continues to start the root entry point in the service directory.

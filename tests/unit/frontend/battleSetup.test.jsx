@@ -3,7 +3,7 @@ import React from 'react';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, jest, test } from '@jest/globals';
 import { Battle } from '../../../frontend/src/battle/battle.jsx';
-import { getAllTanks } from '../../../frontend/src/services/api.js';
+import { getAllTanks, getUserPreferences, updateUserPreferences } from '../../../frontend/src/services/api.js';
 import { createTankScriptBattleRunner } from '../../../frontend/src/game/tank-script/shared/tankScriptWorkerRunner.js';
 import { BattleEngine } from '../../../frontend/src/game/engine/battleEngine.js';
 import { Arena } from '../../../frontend/src/game/engine/arena.js';
@@ -25,6 +25,8 @@ jest.mock('../../../frontend/src/game/tank-script/shared/tankScriptWorkerRunner.
 }));
 jest.mock('../../../frontend/src/services/api.js', () => ({
   getAllTanks: jest.fn(),
+  getUserPreferences: jest.fn(),
+  updateUserPreferences: jest.fn(),
 }));
 jest.mock('../../../frontend/src/components/ScrambleText.jsx', () => ({
   ScrambleText: ({ text }) => text,
@@ -38,6 +40,7 @@ async function advance(ms) {
 }
 
 async function startBattle() {
+  await act(async () => {});
   await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Start Battle' })));
 }
 
@@ -217,6 +220,8 @@ describe('battle setup and results', () => {
   });
   beforeEach(() => {
     jest.useFakeTimers();
+    getUserPreferences.mockResolvedValue({ ok: true, data: {} });
+    updateUserPreferences.mockResolvedValue({ ok: true, data: {} });
     runTick.mockReset().mockImplementation(async (states) => ({ results: states.map(({ tankId }) => ({ tankId })) }));
     dispose.mockReset().mockResolvedValue(undefined);
     createTankScriptBattleRunner.mockReset().mockResolvedValue({ runTick, dispose });

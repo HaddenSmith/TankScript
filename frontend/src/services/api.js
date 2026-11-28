@@ -138,8 +138,25 @@ export function getTanks() {
         .catch(handleNetworkError);
 }
 
-export function getAllTanks() {
-    return fetch('/api/tanks/all')
+export function getAllTanks({ signal } = {}) {
+    return fetch('/api/tanks/all', { signal })
+        .then(handleResponse)
+        .catch(handleNetworkError);
+}
+
+export function getUserPreferences({ signal } = {}) {
+    return fetch('/api/auth/preferences', { signal })
+        .then(handleResponse)
+        .catch(handleNetworkError);
+}
+
+export function updateUserPreferences(preferences, { signal } = {}) {
+    return fetch('/api/auth/preferences', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(preferences),
+        signal,
+    })
         .then(handleResponse)
         .catch(handleNetworkError);
 }

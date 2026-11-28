@@ -3,12 +3,12 @@ import React from 'react';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, expect, jest, test } from '@jest/globals';
 import { Battle } from '../../../frontend/src/battle/battle.jsx';
-import { getAllTanks } from '../../../frontend/src/services/api.js';
+import { getAllTanks, getUserPreferences, updateUserPreferences } from '../../../frontend/src/services/api.js';
 import { createTankScriptBattleRunner } from '../../../frontend/src/game/tank-script/shared/tankScriptWorkerRunner.js';
 
 jest.mock('../../../frontend/src/game/tank-script/shared/tankScriptFeatures.js', () => ({ JAVA_DEBUGGER_ENABLED: true, MAX_JAVA_BATTLE_TANKS: 4 }));
 jest.mock('../../../frontend/src/game/tank-script/shared/tankScriptWorkerRunner.js', () => ({ createTankScriptBattleRunner: jest.fn() }));
-jest.mock('../../../frontend/src/services/api.js', () => ({ getAllTanks: jest.fn() }));
+jest.mock('../../../frontend/src/services/api.js', () => ({ getAllTanks: jest.fn(), getUserPreferences: jest.fn(), updateUserPreferences: jest.fn() }));
 jest.mock('../../../frontend/src/game/builtInTanks/builtInTanks.js', () => ({ builtInTanks: [] }));
 jest.mock('../../../frontend/src/components/ScrambleText.jsx', () => ({ ScrambleText: ({text}) => text }));
 const dispose = jest.fn();
@@ -17,6 +17,8 @@ beforeEach(() => {
   window.matchMedia = jest.fn().mockReturnValue({matches:false});
   Element.prototype.scrollIntoView = jest.fn();
   getAllTanks.mockResolvedValue({ok:true,data:[]});
+  getUserPreferences.mockResolvedValue({ok:true,data:{}});
+  updateUserPreferences.mockResolvedValue({ok:true,data:{}});
   dispose.mockReset().mockResolvedValue(undefined);
   runTick.mockReset().mockResolvedValue({results:[]});
   createTankScriptBattleRunner.mockReset().mockResolvedValue({runTick,dispose});

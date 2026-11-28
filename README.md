@@ -16,6 +16,28 @@ From the repository root, run `npm ci`. With the private MongoDB configuration i
 
 `npm run build` produces `dist/`. All battles run in the browser.
 
+### Remembered battle setup
+
+Battle Setup loads your account's last saved size, starting health, speed, walls,
+power-ups and tank selections. Settings are saved when you click **Start Battle**,
+including duplicate tanks in their original order. Deleted or unavailable tanks
+are skipped. A failed save does not stop the battle; a notice explains the failure.
+Reset keeps the current setup, and older accounts retain the existing defaults.
+
+The authenticated `GET` and `PUT /api/auth/preferences` endpoints read/write the
+user document's optional `preferences.battle` field. PUT accepts `{ battle: { ... } }`
+with all six supported fields, validates it and preserves other preference categories. Tank
+references look like `builtin:easy` or `saved:["Owner","tank-id"]`; source code is
+never stored in preferences. Restoring references only uses the current accessible
+tank catalog. Temporary local Java uploads must be imported again after a reload.
+
+`shared/battlePreferences.js` keeps the existing setup defaults and limits shared
+between the UI and backend validation. The deployment script includes this file
+in the release. No new collection, dependency or database migration is required.
+Concurrent tabs use the last completed save; settings are not synchronized live.
+
+### Official tanks
+
 The five [official tanks](frontend/src/game/builtInTanks/README.md) range from
 Firefly (Easy) to Checkmate (Overkill). Advanced strategies use walls, visible
 pickups and actual bullet speeds, including temporary Lightning. Their source

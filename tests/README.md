@@ -15,6 +15,7 @@ and send real HTTP requests with Supertest; they do not import or restructure
 - `integration/authentication.test.js` checks registration, validation, unique
   accounts, login, tokens, and logout using the real service and MongoDB.
 - `integration/tankApi.test.js` checks tank CRUD, language validation, original TypeScript source persistence, legacy JavaScript defaults, response shapes, and MongoDB `_id` handling.
+- `integration/preferences.test.js` checks authenticated preference reads/writes, validation, account isolation, unrelated categories, database failures and persistence after restart.
 - `integration/authorization.test.js` checks protected routes and tank ownership.
 - `integration/websocket.test.js` checks real connection broadcasts, oversized-message rejection, and ping/pong removal of silent clients while healthy clients stay connected.
 - `integration/mongodb.test.js` verifies user, token, and tank persistence across
@@ -178,6 +179,12 @@ The complete Debugger suite waits one quota window between independent cold
 compilation groups rather than bypassing the compiler-start limit.
 
 ## Adding tests
+
+After building, `node tests/browser/battlePreferences.mjs` checks real Express,
+MongoDB and Chromium preference saving/restoration, duplicate references, deleted
+tanks, failed requests and account switching, with desktop/mobile layout checks.
+It requires the private database configuration and safely deletes its uniquely
+named test database afterward. Output goes to `coverage/preferences-browser/`.
 
 After building, `node tests/browser/homePolish.mjs` checks the homepage at four
 viewport widths and the real editor's API colors, comments/strings, completions,
