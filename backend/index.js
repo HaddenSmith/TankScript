@@ -188,6 +188,14 @@ apiRouter.get('/auth/preferences', verifyAuth, async (req, res) => {
 apiRouter.put('/auth/preferences', verifyAuth, async (req, res) => {
   const error = validateUserPreferences(req.body);
   if (error) return res.status(400).send({ msg: error });
+  const lastOpenedTankId = req.body.editor?.lastOpenedTankId;
+  if (lastOpenedTankId) {
+    const tank = await database.getTankById(lastOpenedTankId);
+    if (!tank) return res.status(404).send({ msg: 'Tank not found.' });
+    if (tank.ownerUsername !== req.user.username || (!experimentalJava && tank.language === 'java')) {
+      return res.status(403).send({ msg: 'You can only remember an available tank you own.' });
+    }
+  }
   const preferences = await database.updateUserPreferences({ email: req.user.email, preferences: req.body });
   res.set('Cache-Control', 'no-store').status(200).send(preferences);
 });

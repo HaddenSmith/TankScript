@@ -4,13 +4,14 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { beforeEach, expect, jest, test } from '@jest/globals';
 import { TankEditor } from '../../../frontend/src/tank-editor/tank-editor.jsx';
 import { selectSavedTank, selectTankLanguage } from '../../helpers/languageSelector.js';
-import { getTanks, createTank, updateTank, deleteTank } from '../../../frontend/src/services/api.js';
+import { getTanks, createTank, updateTank, deleteTank, getUserPreferences, updateUserPreferences } from '../../../frontend/src/services/api.js';
 import { createTankScriptWorkerRunner } from '../../../frontend/src/game/tank-script/shared/tankScriptWorkerRunner.js';
 
 jest.mock('../../../frontend/src/game/tank-script/shared/tankScriptFeatures.js', () => ({ JAVA_DEBUGGER_ENABLED: true }));
 jest.mock('../../../frontend/src/game/tank-script/shared/tankScriptWorkerRunner.js', () => ({ createTankScriptWorkerRunner: jest.fn() }));
 jest.mock('../../../frontend/src/services/api.js', () => ({
   getTanks: jest.fn(), createTank: jest.fn(), updateTank: jest.fn(), deleteTank: jest.fn(), generateTankNames: jest.fn(),
+  getUserPreferences: jest.fn(), updateUserPreferences: jest.fn(),
 }));
 jest.mock('../../../frontend/src/tank-editor/editor/localMonacoEditor.js', () => ({
   __esModule: true,
@@ -21,6 +22,8 @@ const runTick = jest.fn();
 const dispose = jest.fn();
 beforeEach(() => {
   getTanks.mockResolvedValue({ok:true,data:[]});
+  getUserPreferences.mockResolvedValue({ok:true,data:{}});
+  updateUserPreferences.mockResolvedValue({ok:true,data:{}});
   createTank.mockReset(); updateTank.mockReset(); deleteTank.mockReset();
   runTick.mockReset().mockResolvedValue({action:'shoot'});
   dispose.mockReset().mockResolvedValue(undefined);

@@ -4,6 +4,21 @@ import { communityTankOption, restoreBattlePreferences } from '../../frontend/sr
 
 const valid = updates => ({ battle: { ...DEFAULT_BATTLE_PREFERENCES, ...updates } });
 
+describe('editor preference validation', () => {
+  test.each([null, 'tank-1', '9f5f25a0-214a-43d4-a24d-40cfd66c882c'])('accepts a saved ID or null (%p)', lastOpenedTankId => {
+    expect(validateUserPreferences({ editor: { lastOpenedTankId } })).toBeNull();
+  });
+  test.each([
+    { editor: null }, { editor: [] }, { editor: {} }, { editor: { lastOpenedTankId: 'tank', code: 'shoot()' } },
+    { editor: { lastOpenedTankId: '' } }, { editor: { lastOpenedTankId: 123 } },
+    { editor: { lastOpenedTankId: { $ne: null } } }, { editor: { lastOpenedTankId: 'x'.repeat(129) } },
+    { editor: { lastOpenedTankId: 'saved:["Pilot","tank"]' } }, { editor: { lastOpenedTankId: '../tank' } },
+    { ...valid(), editor: { lastOpenedTankId: null } }, { editor: { lastOpenedTankId: null }, email: 'other@example.test' },
+  ])('rejects invalid editor updates (%p)', preferences => {
+    expect(validateUserPreferences(preferences)).toEqual(expect.any(String));
+  });
+});
+
 describe('battle preference validation', () => {
   test('accepts defaults, supported speeds, boundary values and duplicate stable references', () => {
     for (const battleSpeed of BATTLE_SPEED_OPTIONS) expect(validateUserPreferences(valid({ battleSpeed }))).toBeNull();

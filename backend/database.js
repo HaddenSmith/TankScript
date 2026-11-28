@@ -83,9 +83,10 @@ export async function removeUserAuth(user) {
 }
 
 export async function updateUserPreferences(user) {
+    const category = Object.hasOwn(user.preferences, 'editor') ? 'editor' : 'battle';
     const userDoc = await usersCollection.findOneAndUpdate(
         { email: user.email },
-        { $set: { 'preferences.battle': user.preferences.battle } },
+        { $set: { [`preferences.${category}`]: user.preferences[category] } },
         { returnDocument: 'after', projection: { _id: 0, preferences: 1 } }
     );
     return userDoc?.preferences ?? {};

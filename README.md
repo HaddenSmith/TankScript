@@ -16,7 +16,7 @@ From the repository root, run `npm ci`. With the private MongoDB configuration i
 
 `npm run build` produces `dist/`. All battles run in the browser.
 
-### Remembered battle setup
+### Remembered battle setup and editor selection
 
 Battle Setup loads your account's last saved size, starting health, speed, walls,
 power-ups and tank selections. Settings are saved when you click **Start Battle**,
@@ -24,9 +24,18 @@ including duplicate tanks in their original order. Deleted or unavailable tanks
 are skipped. A failed save does not stop the battle; a notice explains the failure.
 Reset keeps the current setup, and older accounts retain the existing defaults.
 
+The Tank Editor reopens your last selected saved tank when it is still available
+and belongs to your account. Selecting another tank or creating one remembers its
+stable ID; renaming it keeps that ID. **Start New Tank** and successful deletion
+clear the selection. A delayed restore never replaces a draft you have started.
+This remembers the saved tank, not unsaved source edits or drafts between visits.
+
 The authenticated `GET` and `PUT /api/auth/preferences` endpoints read/write the
-user document's optional `preferences.battle` field. PUT accepts `{ battle: { ... } }`
-with all six supported fields, validates it and preserves other preference categories. Tank
+user document's optional preferences. PUT accepts one category at a time:
+`{ battle: { ... } }` with all six supported fields, or
+`{ editor: { lastOpenedTankId: "tank-id" } }` (also accepts `null`). Editor IDs
+are validated against available tanks owned by the authenticated account. Updates
+preserve other preference categories. Battle tank
 references look like `builtin:easy` or `saved:["Owner","tank-id"]`; source code is
 never stored in preferences. Restoring references only uses the current accessible
 tank catalog. Temporary local Java uploads must be imported again after a reload.

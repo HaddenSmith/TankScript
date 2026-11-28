@@ -65,4 +65,51 @@ describe('authenticated user preferences', () => {
     await stopLiveService(); baseUrl = await startLiveService();
     expect((await request(baseUrl).get('/api/auth/preferences').set('Cookie', ownerCookie).expect(200)).body).toEqual(before.body);
   });
+
+  test('editor and battle updates preserve each other and unrelated categories; rename keeps the reference', async () => {
+    const created = await request(baseUrl).post('/api/tanks').set('Cookie', ownerCookie)
+      .send({ tank: { name: 'Remembered', language: 'typescript', code: 'shoot();', color: '#317d84' } }).expect(201);
+    const editor = { lastOpenedTankId: created.body.id };
+    const before = (await request(baseUrl).get('/api/auth/preferences').set('Cookie', ownerCookie)).body;
+    const remembered = await request(baseUrl).put('/api/auth/preferences').set('Cookie', ownerCookie).send({ editor }).expect(200);
+    expect(remembered.body).toEqual({ ...before, editor });
+    expect(remembered.headers['cache-control']).toBe('no-store');
+    const changedBattle = valid({ enableWalls: true });
+    const battleUpdate = await request(baseUrl).put('/api/auth/preferences').set('Cookie', ownerCookie).send(changedBattle).expect(200);
+    expect(battleUpdate.body).toEqual({ ...before, ...changedBattle, editor });
+    await request(baseUrl).put(`/api/tanks/${created.body.id}`).set('Cookie', ownerCookie)
+      .send({ tank: { name: 'Renamed', language: 'typescript', code: 'moveUp();', color: '#317d84' } }).expect(200);
+    expect((await request(baseUrl).get('/api/auth/preferences').set('Cookie', ownerCookie)).body.editor).toEqual(editor);
+    await request(baseUrl).delete(`/api/tanks/${created.body.id}`).set('Cookie', ownerCookie).expect(204);
+    const cleared = await request(baseUrl).put('/api/auth/preferences').set('Cookie', ownerCookie)
+      .send({ editor: { lastOpenedTankId: null } }).expect(200);
+    expect(cleared.body).toEqual({ ...battleUpdate.body, editor: { lastOpenedTankId: null } });
+  });
+
+  test('editor writes require authentication and an available owned tank', async () => {
+    const created = await request(baseUrl).post('/api/tanks').set('Cookie', ownerCookie)
+      .send({ tank: { name: 'Owned', language: 'javascript', code: 'shoot();', color: '#317d84' } }).expect(201);
+    const preferences = { editor: { lastOpenedTankId: created.body.id } };
+    await request(baseUrl).put('/api/auth/preferences').send(preferences).expect(401);
+    const before = (await request(baseUrl).get('/api/auth/preferences').set('Cookie', otherCookie)).body;
+    await request(baseUrl).put('/api/auth/preferences').set('Cookie', otherCookie).send(preferences).expect(403);
+    expect((await request(baseUrl).get('/api/auth/preferences').set('Cookie', otherCookie)).body).toEqual(before);
+    await request(baseUrl).put('/api/auth/preferences').set('Cookie', ownerCookie)
+      .send({ editor: { lastOpenedTankId: 'nonexistent-tank' } }).expect(404);
+    await request(baseUrl).delete(`/api/tanks/${created.body.id}`).set('Cookie', ownerCookie).expect(204);
+    await request(baseUrl).put('/api/auth/preferences').set('Cookie', ownerCookie).send(preferences).expect(404);
+  });
+
+  test.each([
+    { editor: null }, { editor: [] }, { editor: {} }, { editor: { lastOpenedTankId: '' } },
+    { editor: { lastOpenedTankId: 123 } }, { editor: { lastOpenedTankId: { $ne: null } } },
+    { editor: { lastOpenedTankId: '../tank' } }, { editor: { lastOpenedTankId: 'x'.repeat(129) } },
+    { editor: { lastOpenedTankId: null, source: 'shoot();' } },
+    { editor: { lastOpenedTankId: null }, email: 'other@example.test' },
+    { ...valid(), editor: { lastOpenedTankId: null } },
+  ])('rejects invalid editor payloads without changing preferences (%p)', async payload => {
+    const before = (await request(baseUrl).get('/api/auth/preferences').set('Cookie', ownerCookie)).body;
+    await request(baseUrl).put('/api/auth/preferences').set('Cookie', ownerCookie).send(payload).expect(400);
+    expect((await request(baseUrl).get('/api/auth/preferences').set('Cookie', ownerCookie)).body).toEqual(before);
+  });
 });

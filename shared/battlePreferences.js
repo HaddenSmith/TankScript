@@ -33,10 +33,22 @@ function isObject(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
 
-// Only the battle category is writable for now. Other stored categories remain untouched.
+// Update one supported category per request; other stored categories remain untouched.
 export function validateUserPreferences(preferences) {
-  if (!isObject(preferences) || Object.keys(preferences).length !== 1 || !Object.hasOwn(preferences, 'battle')) {
-    return 'Provide a battle preferences object.';
+  if (!isObject(preferences) || Object.keys(preferences).length !== 1 ||
+      (!Object.hasOwn(preferences, 'battle') && !Object.hasOwn(preferences, 'editor'))) {
+    return 'Provide a battle or editor preferences object.';
+  }
+  if (Object.hasOwn(preferences, 'editor')) {
+    const editor = preferences.editor;
+    if (!isObject(editor) || Object.keys(editor).length !== 1 || !Object.hasOwn(editor, 'lastOpenedTankId')) {
+      return 'Editor preferences must contain only lastOpenedTankId.';
+    }
+    if (editor.lastOpenedTankId !== null &&
+        (typeof editor.lastOpenedTankId !== 'string' || !/^[A-Za-z0-9_-]{1,128}$/.test(editor.lastOpenedTankId))) {
+      return 'Last opened tank must be a valid saved tank ID or null.';
+    }
+    return null;
   }
   const battle = preferences.battle;
   const fields = Object.keys(DEFAULT_BATTLE_PREFERENCES);

@@ -4,7 +4,7 @@ import { selectTankLanguage } from '../../helpers/languageSelector.js';
 import { act, createEvent, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, jest, test } from '@jest/globals';
 import { TankEditor } from '../../../frontend/src/tank-editor/tank-editor.jsx';
-import { getTanks } from '../../../frontend/src/services/api.js';
+import { getTanks, getUserPreferences, updateUserPreferences } from '../../../frontend/src/services/api.js';
 import { BattleTank } from '../../../frontend/src/battle/components/BattleTank.jsx';
 import { createTankScriptWorkerRunner } from '../../../frontend/src/game/tank-script/shared/tankScriptWorkerRunner.js';
 import { TankScriptCompileError, TankScriptExecutionError, TankScriptRunnerError } from '../../../frontend/src/game/tank-script/shared/tankScriptRunnerProtocol.js';
@@ -26,6 +26,8 @@ jest.mock('../../../frontend/src/services/api.js', () => ({
   deleteTank: jest.fn(),
   generateTankNames: jest.fn(),
   getTanks: jest.fn(),
+  getUserPreferences: jest.fn(),
+  updateUserPreferences: jest.fn(),
   updateTank: jest.fn(),
 }));
 
@@ -286,6 +288,8 @@ describe('TankScript debugger', () => {
   });
   beforeEach(() => {
     getTanks.mockResolvedValue({ ok: true, data: [] });
+    getUserPreferences.mockResolvedValue({ ok: true, data: {} });
+    updateUserPreferences.mockResolvedValue({ ok: true, data: {} });
     runTick.mockReset().mockResolvedValue(undefined);
     dispose.mockReset().mockResolvedValue(undefined);
     createTankScriptWorkerRunner.mockReset().mockResolvedValue({ runTick, dispose });

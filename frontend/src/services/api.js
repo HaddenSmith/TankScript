@@ -132,8 +132,8 @@ export function getCurrentUser() {
         .catch(handleNetworkError);
 }
 
-export function getTanks() {
-    return fetch('/api/tanks')
+export function getTanks({ signal } = {}) {
+    return fetch('/api/tanks', { signal })
         .then(handleResponse)
         .catch(handleNetworkError);
 }

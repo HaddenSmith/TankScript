@@ -16,6 +16,7 @@ and send real HTTP requests with Supertest; they do not import or restructure
   accounts, login, tokens, and logout using the real service and MongoDB.
 - `integration/tankApi.test.js` checks tank CRUD, language validation, original TypeScript source persistence, legacy JavaScript defaults, response shapes, and MongoDB `_id` handling.
 - `integration/preferences.test.js` checks authenticated preference reads/writes, validation, account isolation, unrelated categories, database failures and persistence after restart.
+- `unit/frontend/editorPreferences.test.jsx` checks saved-tank restoration, drafts, rapid selection writes, create/rename/delete, failures and stale account requests. Integration preference tests also check owned editor references and preservation of both categories.
 - `integration/authorization.test.js` checks protected routes and tank ownership.
 - `integration/websocket.test.js` checks real connection broadcasts, oversized-message rejection, and ping/pong removal of silent clients while healthy clients stay connected.
 - `integration/mongodb.test.js` verifies user, token, and tank persistence across
@@ -185,6 +186,12 @@ MongoDB and Chromium preference saving/restoration, duplicate references, delete
 tanks, failed requests and account switching, with desktop/mobile layout checks.
 It requires the private database configuration and safely deletes its uniquely
 named test database afterward. Output goes to `coverage/preferences-browser/`.
+
+After building, `node tests/browser/editorPreferences.mjs` checks the real editor
+with saved JavaScript, TypeScript and Python tanks: restoration, selection,
+refresh, navigation, create/rename/delete, account switching, request failures,
+draft protection, and desktop/mobile layouts. It uses and deletes a disposable
+MongoDB test database. Output goes to `coverage/editor-preferences-browser/`.
 
 After building, `node tests/browser/homePolish.mjs` checks the homepage at four
 viewport widths and the real editor's API colors, comments/strings, completions,

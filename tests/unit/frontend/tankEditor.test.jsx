@@ -12,7 +12,9 @@ import {
   deleteTank,
   generateTankNames,
   getTanks,
+  getUserPreferences,
   updateTank,
+  updateUserPreferences,
 } from '../../../frontend/src/services/api.js';
 
 jest.mock('../../../frontend/src/tank-editor/editor/localMonacoEditor.js', () => ({
@@ -26,12 +28,16 @@ jest.mock('../../../frontend/src/services/api.js', () => ({
   deleteTank: jest.fn(),
   generateTankNames: jest.fn(),
   getTanks: jest.fn(),
+  getUserPreferences: jest.fn(),
+  updateUserPreferences: jest.fn(),
   updateTank: jest.fn(),
 }));
 
 describe('TankEditor', () => {
   beforeEach(() => {
     getTanks.mockResolvedValue({ ok: true, data: [] });
+    getUserPreferences.mockResolvedValue({ ok: true, data: {} });
+    updateUserPreferences.mockResolvedValue({ ok: true, data: {} });
   });
 
   afterEach(() => jest.restoreAllMocks());

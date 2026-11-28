@@ -12,7 +12,9 @@ import {
   deleteTank,
   generateTankNames,
   getTanks,
+  getUserPreferences,
   updateTank,
+  updateUserPreferences,
 } from '../services/api';
 import { StatusMessage } from '../components/status-message';
 import { TankConfiguration } from './components/TankConfiguration';
@@ -46,30 +48,100 @@ export function TankEditor({ username }) {
   const [isDeleting, setIsDeleting] = useState(false);
   const [activeEditorTab, setActiveEditorTab] = useState('reference');
   const isSavingRef = useRef(false);
+  const accountRef = useRef(null);
+  const editorInteractedRef = useRef(false);
+  const lastOpenedTankIdRef = useRef(undefined);
+  const preferenceSaveRef = useRef(null);
+  const [preferenceNotice, setPreferenceNotice] = useState(null);
   const selectedTank = savedTanks.find((tank) => tank.id === selectedTankId);
 
   useEffect(() => {
-    let active = true;
+    const account = {};
+    accountRef.current = account;
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 8000);
     setSavedTanks([]);
+    setSelectedTankId('');
+    setTankName('');
+    setTankColor(DEFAULT_TANK_COLOR);
+    loadTankCode('', '');
+    setMessage(null);
+    setPreferenceNotice(null);
+    setTankNameSuggestions([]);
+    setIsGeneratingName(false);
+    setIsSaving(false);
+    setIsDeleting(false);
+    isSavingRef.current = false;
+    editorInteractedRef.current = false;
+    lastOpenedTankIdRef.current = undefined;
 
-    getTanks().then((result) => {
-      if (!active) return;
-
+    const tanksRequest = getTanks({ signal: controller.signal }).then((result) => {
+      if (accountRef.current !== account) return null;
       if (!result.ok) {
-        setMessage({
-          type: 'danger',
-          text: result.error,
-        });
-        return;
+        setMessage({ type: 'danger', text: result.error });
+        return null;
       }
-
-      setSavedTanks(result.data.filter(tank => JAVA_DEBUGGER_ENABLED || tank.language !== 'java'));
+      const tanks = result.data.filter(tank => JAVA_DEBUGGER_ENABLED || tank.language !== 'java');
+      setSavedTanks(tanks);
+      return tanks;
     });
 
+    Promise.all([tanksRequest, getUserPreferences({ signal: controller.signal })])
+      .then(([tanks, preferences]) => {
+        if (accountRef.current !== account || editorInteractedRef.current) return;
+        if (!preferences.ok) {
+          setPreferenceNotice('Could not restore your last opened tank. You can still choose a tank below.');
+          return;
+        }
+        const tankId = preferences.data.editor?.lastOpenedTankId ?? null;
+        lastOpenedTankIdRef.current = tankId;
+        const tank = tanks?.find(tank => tank.id === tankId && tank.ownerUsername === username);
+        if (tank) openSavedTank(tank);
+      })
+      .finally(() => clearTimeout(timeout));
+
     return () => {
-      active = false;
+      accountRef.current = null;
+      controller.abort();
+      clearTimeout(timeout);
+      const pendingSave = preferenceSaveRef.current;
+      preferenceSaveRef.current = null;
+      if (pendingSave) {
+        clearTimeout(pendingSave.timeout);
+        pendingSave.controller.abort();
+      }
     };
   }, [username]);
+
+  function saveLastOpenedTank() {
+    if (preferenceSaveRef.current) return;
+    const tankId = lastOpenedTankIdRef.current;
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 8000);
+    const request = { controller, timeout };
+    preferenceSaveRef.current = request;
+    setPreferenceNotice(null);
+    updateUserPreferences({ editor: { lastOpenedTankId: tankId } }, { signal: controller.signal })
+      .then((result) => {
+        if (preferenceSaveRef.current !== request) return;
+        if (!result.ok && lastOpenedTankIdRef.current === tankId) {
+          setPreferenceNotice('Could not remember this selection. Your tank can still be edited and saved.');
+        }
+      })
+      .finally(() => {
+        clearTimeout(timeout);
+        if (preferenceSaveRef.current !== request) return;
+        preferenceSaveRef.current = null;
+        // Finish writes in order so a slower request cannot restore an older selection.
+        if (lastOpenedTankIdRef.current !== tankId) saveLastOpenedTank();
+      });
+  }
+
+  function rememberOpenedTank(tankId) {
+    if (lastOpenedTankIdRef.current === tankId) return;
+    lastOpenedTankIdRef.current = tankId;
+    saveLastOpenedTank();
+  }
 
   const handleJavaDiagnostics = useCallback((diagnostics) => {
     const model = editorRef.current?.getModel();
@@ -87,6 +159,7 @@ export function TankEditor({ username }) {
   function handleTankCodeChange(value) {
     const code = value ?? '';
     if (tankCodeRef.current === code) return;
+    editorInteractedRef.current = true;
 
     // Let the debugger invalidate its result without receiving every Monaco edit as a prop.
     tankCodeRef.current = code;
@@ -99,6 +172,7 @@ export function TankEditor({ username }) {
   function handleLanguageChange(language) {
     if (selectedTankId || isSavingRef.current || isDeleting) return;
     if (!isSupportedTankLanguage(language) || language === tankLanguageRef.current) return;
+    editorInteractedRef.current = true;
     tankLanguageRef.current = language;
     setTankLanguage(language);
     handleTankCodeChange(languageDraftsRef.current[language]);
@@ -116,16 +190,21 @@ export function TankEditor({ username }) {
     debuggerCodeChangedRef.current?.();
   }
 
-  function handleTankSelection(tankId) {
-    if (isSavingRef.current || isDeleting) return;
-    setSelectedTankId(tankId);
+  function openSavedTank(tank) {
+    setSelectedTankId(tank.id);
+    setTankName(tank.name);
+    setTankColor(tank.color.toLowerCase());
+    loadTankCode(tank.code, tank.language ?? 'javascript');
+    setMessage(null);
+  }
 
+  function handleTankSelection(tankId) {
+    if (isSavingRef.current || isDeleting || (tankId && tankId === selectedTankId)) return;
+    editorInteractedRef.current = true;
     const selectedTank = savedTanks.find((tank) => tank.id === tankId);
     if (selectedTank) {
-      setTankName(selectedTank.name);
-      setTankColor(selectedTank.color.toLowerCase());
-      loadTankCode(selectedTank.code, selectedTank.language ?? 'javascript');
-      setMessage(null);
+      openSavedTank(selectedTank);
+      rememberOpenedTank(selectedTank.id);
     } else {
       handleNewTank();
     }
@@ -133,11 +212,23 @@ export function TankEditor({ username }) {
 
   function handleNewTank() {
     if (isSavingRef.current || isDeleting) return;
+    editorInteractedRef.current = true;
     setSelectedTankId('');
     setTankName('');
     setTankColor(DEFAULT_TANK_COLOR);
     loadTankCode('', '');
     setMessage(null);
+    rememberOpenedTank(null);
+  }
+
+  function handleTankNameChange(name) {
+    editorInteractedRef.current = true;
+    setTankName(name);
+  }
+
+  function handleTankColorChange(color) {
+    editorInteractedRef.current = true;
+    setTankColor(color);
   }
 
   function handleEditorMount(editor, monaco) {
@@ -148,11 +239,14 @@ export function TankEditor({ username }) {
 
   function handleSuggestName() {
     if (isGeneratingName) return;
+    editorInteractedRef.current = true;
+    const account = accountRef.current;
 
     setIsGeneratingName(true);
     setTankNameSuggestions([]);
     setMessage(null);
     generateTankNames().then((result) => {
+      if (accountRef.current !== account) return;
       setIsGeneratingName(false);
 
       if (!result.ok) {
@@ -179,8 +273,10 @@ export function TankEditor({ username }) {
     }
 
     // A late deletion must not clear a different tank or a new draft.
+    const account = accountRef.current;
     setIsDeleting(true);
     deleteTank(selectedTankId).then((result) => {
+      if (accountRef.current !== account) return;
       setIsDeleting(false);
       if (!result.ok) {
         setMessage({
@@ -191,16 +287,14 @@ export function TankEditor({ username }) {
       }
 
       setSavedTanks((currentTanks) => currentTanks.filter((tank) => tank.id !== selectedTankId));
-      setSelectedTankId('');
-      setTankName('');
-      setTankColor(DEFAULT_TANK_COLOR);
-      loadTankCode('', '');
+      handleNewTank();
       setMessage({ type: 'success', text: `${selectedTank.name} was deleted.` });
     });
   }
 
   function handleSave(e) {
     e.preventDefault();
+    editorInteractedRef.current = true;
     if (!isSupportedTankLanguage(tankLanguage)) {
       setMessage({ type: 'warning', text: 'Choose a programming language before saving your tank.' });
       return;
@@ -218,6 +312,7 @@ export function TankEditor({ username }) {
 
     if (isSavingRef.current || isDeleting) return;
     isSavingRef.current = true;
+    const account = accountRef.current;
     setIsSaving(true);
 
     const model = editorRef.current?.getModel();
@@ -244,6 +339,7 @@ export function TankEditor({ username }) {
       : Promise.resolve(null);
 
     syntaxCheck.then((syntaxErrorCount) => {
+      if (accountRef.current !== account) return;
       const tank = {
         name: trimmedName,
         code: tankCode,
@@ -255,6 +351,7 @@ export function TankEditor({ username }) {
         : createTank(tank);
 
       saveRequest.then((result) => {
+        if (accountRef.current !== account) return;
         isSavingRef.current = false;
         setIsSaving(false);
 
@@ -274,6 +371,7 @@ export function TankEditor({ username }) {
         } else {
           setSavedTanks((currentTanks) => [...currentTanks, result.data]);
           setSelectedTankId(result.data.id);
+          rememberOpenedTank(result.data.id);
         }
         setTankName(trimmedName);
         if (isPython || isJava) {
@@ -301,6 +399,7 @@ export function TankEditor({ username }) {
   return (
     <main className="tank-editor-page">
       <h1>Tank Editor</h1>
+      {preferenceNotice && <p className="tank-language-help" role="status">{preferenceNotice}</p>}
       <form className="tank-editor-form" onSubmit={handleSave}>
         {message && (
           <StatusMessage type={message.type}>
@@ -314,13 +413,13 @@ export function TankEditor({ username }) {
           selectedTankId={selectedTankId}
           isEditing={Boolean(selectedTankId)}
           savedTanks={savedTanks}
-          onTankNameChange={setTankName}
-          onTankColorChange={setTankColor}
+          onTankNameChange={handleTankNameChange}
+          onTankColorChange={handleTankColorChange}
           onTankSelection={handleTankSelection}
           isGeneratingName={isGeneratingName}
           tankNameSuggestions={tankNameSuggestions}
           onSuggestName={handleSuggestName}
-          onTankNameSuggestionSelect={setTankName}
+          onTankNameSuggestionSelect={handleTankNameChange}
           onNewTank={handleNewTank}
           onDeleteTank={handleDeleteTank}
           isSaving={isSaving}

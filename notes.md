@@ -532,13 +532,16 @@ Simple comparison:
 - The static Debugger sends placed walls and pickups to Generate Command. Reading them does not advance the scenario or simulate collection.
 - Java remains paused and development-only; its older snapshot does not expose this new arena information.
 
-## Remembering battle setup
+## Remembering battle setup and editor selection
 
 - `verifyAuth` finds the user from the session cookie. Preferences use that user's email, never an email supplied in the PUT body.
 - MongoDB stores the optional `preferences.battle` subdocument on the existing user. Updating this dotted field preserves other categories. A projection reads just preferences; `findOneAndUpdate` returns the updated preferences in one operation.
 - The frontend and backend share the setup defaults and validation limits. Saved rosters contain ordered, source-qualified IDs, including duplicates. Restoring only resolves IDs from the available tank catalog; no source code goes into preferences.
 - React waits for preferences and tank data before enabling setup. Start Battle saves once without delaying the battle. Aborting requests and ignoring stale responses prevents the previous account's setup from being applied after switching users.
 - Failed preference requests show a notice. Old accounts use defaults; no database migration is needed. Concurrent tabs use the last completed save.
+- PUT accepts one supported category: `battle` or `editor`. Updating `preferences.editor` leaves Battle settings untouched, and vice versa.
+- The editor remembers only `lastOpenedTankId`, never source code. The server verifies tank ownership. Renames retain the ID; Start New Tank or successful deletion saves `null`.
+- Load tanks and preferences together, but restore only before the player interacts. Ignore old account responses, cancel requests on unmount, and finish selection writes in order. Unsaved language drafts keep their existing behavior; they are not persisted across visits.
 
 ## Experimental Java tanks
 
