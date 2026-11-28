@@ -71,7 +71,7 @@ export function TankCodeEditor({ tankCode, tankLanguage, languageLocked = false,
             height={editorHeight}
             language={tankLanguage}
             path={tankLanguage === 'java' ? 'MyTank.java' : 'tank.' + language.extension}
-            theme="vs-dark"
+            theme="tankscript-dark"
             onMount={onEditorMount}
             value={tankCode}
             onChange={onTankCodeChange}

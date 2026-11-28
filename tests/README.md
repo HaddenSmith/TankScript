@@ -179,6 +179,11 @@ compilation groups rather than bypassing the compiler-start limit.
 
 ## Adding tests
 
+After building, `node tests/browser/homePolish.mjs` checks the homepage at four
+viewport widths and the real editor's API colors, comments/strings, completions,
+TypeScript diagnostics, language drafts and Debugger commands. It uses local
+account fixtures; reports/screenshots go to `coverage/home-polish-browser/`.
+
 Official strategy checks: `node --test tests/unit/tanks/officialTankRuntime.test.mjs`
 runs real QuickJS battles and a crowded Checkmate budget probe. After building,
 `node tests/browser/officialTanks.mjs` runs the real Battle page at 8/20 cells

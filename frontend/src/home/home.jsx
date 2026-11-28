@@ -1,50 +1,58 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
-import { ScrambleText } from '../components/ScrambleText';
+import { TankLanguageLogo } from '../components/TankLanguageLogo.jsx';
+import { TANK_LANGUAGES } from '../game/tank-script/shared/tankLanguages.js';
+import { HomeCodePreview } from './HomeCodePreview.jsx';
 
 export function Home() {
   return (
     <main className="home-page">
       <section className="home-hero" aria-labelledby="welcome-heading">
+        <p className="home-label">A PROGRAMMING ARENA</p>
         <h1 id="welcome-heading">
-          Program Tanks
+          Program a tank.
           <br />
-          Battle Other Players
-          <br />
-          Improve Your Code
+          <span>Outthink the arena.</span>
         </h1>
 
         <p className="home-tagline">
-          <ScrambleText text="Write JavaScript, TypeScript or Python. Test your tank. Refine your strategy." />
+          Write code that commands a tank. Battle other players' creations, learn from each round, and make your next strategy smarter.
         </p>
 
+        <ul className="home-languages" aria-label="Supported programming languages">
+          {TANK_LANGUAGES.filter(language => language.available && !language.experimental).map(language => (
+            <li key={language.id}>
+              <TankLanguageLogo language={language.id} decorative /> {language.name}
+            </li>
+          ))}
+        </ul>
+
         <div className="home-actions">
-          <NavLink className="btn btn-primary" to="/login">
-            Log In
+          <NavLink className="btn btn-primary" to="/register">
+            Create Account
           </NavLink>
 
-          <NavLink className="btn btn-outline-primary" to="/register">
-            Create Account
+          <NavLink className="btn btn-outline-primary" to="/login">
+            Log In
           </NavLink>
         </div>
       </section>
 
       <section className="home-preview" aria-labelledby="preview-heading">
-        <div className="home-section-heading">
-          <p className="home-label">CODE PREVIEW</p>
-          <h2 id="preview-heading">Program your tank's next move.</h2>
+        <div className="home-preview-intro">
+          <div className="home-section-heading">
+            <p className="home-label">CODE MEETS COMBAT</p>
+            <h2 id="preview-heading">Small decisions.<br />Better strategies.</h2>
+          </div>
+          <p>Read the arena. Spot an opponent. Choose one action each tick. Your code makes the decisions.</p>
+          <p>Use the Tank Editor and Debugger to test an idea, then take it into a simultaneous, tick-based battle.</p>
+          <ul className="home-arena-features" aria-label="Battle features">
+            <li>Destructible walls</li>
+            <li>Hearts &amp; Lightning</li>
+            <li>Official tank opponents</li>
+          </ul>
         </div>
-
-        <pre className="home-code-preview">
-          <code>{`const enemy = allTanks.find(other =>
-  other.id !== tankId && other.health > 0
-);
-if (enemy && enemy.x > tankPosition.x) {
-  moveRight();
-} else {
-  shoot();
-}`}</code>
-        </pre>
+        <HomeCodePreview />
       </section>
 
       <section
@@ -60,19 +68,19 @@ if (enemy && enemy.x > tankPosition.x) {
           <article className="home-step">
             <span className="home-step-number">01</span>
             <h3>Write Code</h3>
-            <p>Build your tank's strategy in JavaScript, TypeScript or Python.</p>
+            <p>Write your tank's strategy. Test its next move in the Debugger.</p>
           </article>
 
           <article className="home-step">
             <span className="home-step-number">02</span>
             <h3>Enter Battle</h3>
-            <p>Deploy your logic against another player.</p>
+            <p>Challenge official or community tanks, with optional walls and power-ups.</p>
           </article>
 
           <article className="home-step">
             <span className="home-step-number">03</span>
             <h3>Improve Strategy</h3>
-            <p>Study the result and make your next move smarter.</p>
+            <p>Watch the battle, adjust your code, and try a sharper strategy.</p>
           </article>
         </div>
       </section>
