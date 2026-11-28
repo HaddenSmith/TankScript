@@ -11,6 +11,30 @@ import { createTankScriptApi } from '../../../frontend/src/game/tank-script/shar
 import { executeTankScript } from '../../../frontend/src/game/tank-script/javascript/tankScriptExecutor.js';
 
 describe('TankScript homepage', () => {
+  test('shows the existing editor and battle destinations for an authenticated player', () => {
+    render(<MemoryRouter><Home isLoggedIn /></MemoryRouter>);
+    expect(screen.getByRole('link', { name: 'Tank Editor' })).toHaveAttribute('href', '/tank-editor');
+    expect(screen.getByRole('link', { name: 'Tank Editor' })).toHaveClass('btn-primary');
+    expect(screen.getByRole('link', { name: 'Start Battle' })).toHaveAttribute('href', '/battle');
+    expect(screen.getByRole('link', { name: 'Start Battle' })).toHaveClass('btn-outline-primary');
+    expect(screen.queryByRole('link', { name: 'Create Account' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Log In' })).not.toBeInTheDocument();
+  });
+
+  test.each([false, true])('hides actions while the session loads, then follows auth state (%s)', isLoggedIn => {
+    const { rerender } = render(<MemoryRouter><Home isLoggedIn={isLoggedIn} authLoading /></MemoryRouter>);
+    const actions = document.querySelector('.home-actions');
+    expect(actions).toHaveAttribute('aria-busy', 'true');
+    for (const link of within(actions).getAllByRole('link', { hidden: true })) expect(link).not.toBeVisible();
+    expect(screen.getByRole('heading', { level: 1 })).toBeVisible();
+    rerender(<MemoryRouter><Home isLoggedIn /></MemoryRouter>);
+    expect(screen.getByRole('link', { name: 'Tank Editor' })).toBeVisible();
+    expect(actions).toHaveAttribute('aria-busy', 'false');
+    rerender(<MemoryRouter><Home /></MemoryRouter>);
+    expect(screen.getByRole('link', { name: 'Create Account' })).toBeVisible();
+    expect(screen.queryByRole('link', { name: 'Tank Editor' })).not.toBeInTheDocument();
+  });
+
   test('explains the product, public languages and existing battle features without changing destinations', () => {
     render(<MemoryRouter><Home /></MemoryRouter>);
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Program a tank.');

@@ -4,11 +4,10 @@ import { TankLanguageLogo } from '../components/TankLanguageLogo.jsx';
 import { TANK_LANGUAGES } from '../game/tank-script/shared/tankLanguages.js';
 import { HomeCodePreview } from './HomeCodePreview.jsx';
 
-export function Home() {
+export function Home({ isLoggedIn = false, authLoading = false }) {
   return (
     <main className="home-page">
       <section className="home-hero" aria-labelledby="welcome-heading">
-        <p className="home-label">A PROGRAMMING ARENA</p>
         <h1 id="welcome-heading">
           Program a tank.
           <br />
@@ -27,13 +26,14 @@ export function Home() {
           ))}
         </ul>
 
-        <div className="home-actions">
-          <NavLink className="btn btn-primary" to="/register">
-            Create Account
+        {/* Reserve the button space while the existing session check completes. */}
+        <div className="home-actions" aria-busy={authLoading} style={authLoading ? { visibility: 'hidden' } : undefined}>
+          <NavLink className="btn btn-primary" to={isLoggedIn ? '/tank-editor' : '/register'}>
+            {isLoggedIn ? 'Tank Editor' : 'Create Account'}
           </NavLink>
 
-          <NavLink className="btn btn-outline-primary" to="/login">
-            Log In
+          <NavLink className="btn btn-outline-primary" to={isLoggedIn ? '/battle' : '/login'}>
+            {isLoggedIn ? 'Start Battle' : 'Log In'}
           </NavLink>
         </div>
       </section>
