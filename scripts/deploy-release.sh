@@ -53,14 +53,18 @@ set_link() {
 }
 
 check_release() {
-    local target=$1 pid health
+    local target=$1 allow_legacy_health=${2:-no} pid health status
     pid=$(pm2 pid "$service") || return 1
     [[ $pid =~ ^[1-9][0-9]*$ && $(readlink -- "/proc/$pid/cwd") == "$target" ]] || return 1
-    if [[ ${target##*/} == legacy-* || $target == "$current" ]]; then
+    health=$(curl -sS --max-time 3 -w $'\n%{http_code}' "http://127.0.0.1:$port/api/health") || return 1
+    status=${health##*$'\n'}
+    health=${health%$'\n'*}
+    # Only an existing release may predate /health. A failed database check is never a fallback.
+    if [[ $status == 404 && $allow_legacy_health == yes ]]; then
         health=$(curl -fsS --max-time 2 "http://127.0.0.1:$port/api/test") || return 1
         [[ $health == '{"message":"TankScript service is running"}' ]] || return 1
     else
-        health=$(curl -fsS --max-time 3 "http://127.0.0.1:$port/api/health") || return 1
+        [[ $status == 200 ]] || return 1
         # Older releases may return extra fields during preflight or rollback.
         node -e '
             try {
@@ -74,11 +78,11 @@ check_release() {
 }
 
 restart_and_check() {
-    local target=$1 deadline
+    local target=$1 allow_legacy_health=${2:-no} deadline
     pm2 restart "$service" || return 1
     deadline=$((SECONDS + 45))
     while ((SECONDS < deadline)); do
-        if check_release "$target" 2>/dev/null; then return 0; fi
+        if check_release "$target" "$allow_legacy_health" 2>/dev/null; then return 0; fi
         sleep 1
     done
     return 1
@@ -90,7 +94,7 @@ if [[ $action == rollback ]]; then
         release_target "$current" >/dev/null || fail 'The active path is outside the release directory.'
     fi
     set_link "$target" "$current" || fail 'Could not restore the previous release link.'
-    restart_and_check "$target" || fail 'The previous release did not become healthy. Check PM2 logs.'
+    restart_and_check "$target" yes || fail 'The previous release did not become healthy. Check PM2 logs.'
     printf 'Restored %s.\n' "${target##*/}"
     exit
 fi
@@ -113,11 +117,11 @@ esac
 legacy=no
 if [[ -L $current ]]; then
     old=$(release_target "$current") || fail 'The active path is outside the release directory.'
-    check_release "$old" || fail 'The active release did not pass preflight.'
+    check_release "$old" yes || fail 'The active release did not pass preflight.'
 elif [[ -d $current && $migration == yes ]]; then
     old=$releases/legacy-$release
     [[ ! -e $old && ! -L $old ]] || fail 'The legacy backup location already exists.'
-    check_release "$current" || fail 'The legacy release did not pass preflight.'
+    check_release "$current" yes || fail 'The legacy release did not pass preflight.'
     legacy=yes
 else
     fail 'Expected an active release. Use -m for the first migration of a working legacy directory.'
@@ -142,5 +146,5 @@ if set_link "$target" "$current" && restart_and_check "$target"; then
 fi
 
 printf 'The new release failed its checks. Restoring the previous release.\n' >&2
-set_link "$old" "$current" && restart_and_check "$old" || fail 'Automatic rollback did not become healthy. Check PM2 logs and the deployment guide.'
+set_link "$old" "$current" && restart_and_check "$old" yes || fail 'Automatic rollback did not become healthy. Check PM2 logs and the deployment guide.'
 fail 'The previous release is healthy. Deployment failed.'

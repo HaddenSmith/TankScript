@@ -20,8 +20,8 @@ try {
   report.browser = chrome.version.Browser;
   page = await chrome.newPage('http://127.0.0.1:' + server.httpServer.address().port + '/tank-editor');
   const evaluate = expression => page.evaluate(expression);
-  async function until(expression) {
-    for (let attempt = 0; attempt < 1200; attempt++) {
+  async function until(expression, attempts = 1200) {
+    for (let attempt = 0; attempt < attempts; attempt++) {
       if (await evaluate(expression)) return;
       await new Promise(resolve => setTimeout(resolve, 50));
     }
@@ -124,10 +124,13 @@ shoot(); moveRight();`;
   await server.close();
   server = await createServer({ logLevel: 'error', server: { host: '127.0.0.1', port: 0 } });
   await server.listen();
-  // Run the forced-termination lab without attaching an inspector to its busy workers.
-  await chrome.send('Target.setAutoAttach', { autoAttach: false, waitForDebuggerOnStart: false, flatten: true }, page.target.sessionId);
-  await chrome.send('Page.navigate', { url: 'http://127.0.0.1:' + server.httpServer.address().port + '/tests/browser/python-runner.html' }, page.target.sessionId);
-  await until(`(() => { try { return JSON.parse(document.querySelector('#results').textContent).status !== 'RUNNING'; } catch { return false; } })()`);
+  // Use a fresh browser without worker inspection for the forced-termination lab.
+  report.apiBrowserErrors = chrome.errors;
+  await chrome.close();
+  chrome = await launchChrome({ pauseNewTargets: false, inspectWorkers: false });
+  page = await chrome.newPage('http://127.0.0.1:' + server.httpServer.address().port + '/tests/browser/python-runner.html');
+  // Many cold interpreter starts share this overall test deadline; each runner keeps its own limits.
+  await until(`(() => { try { return JSON.parse(document.querySelector('#results').textContent).status !== 'RUNNING'; } catch { return false; } })()`, 3600);
   report.pythonSecurity = await evaluate('JSON.parse(document.querySelector("#results").textContent)');
   assert.equal(report.pythonSecurity.status, 'PASS', JSON.stringify(report.pythonSecurity));
   check('Development runner regressions: opaque origin/CSP, hard timeout, healthy peers, mixed languages, cancellation and cleanup');

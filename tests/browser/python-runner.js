@@ -17,6 +17,8 @@ function assert(condition, message) {
 }
 function show() { output.textContent = JSON.stringify(report, null, 2); }
 async function check(name, run) {
+  report.currentCheck = name;
+  show();
   await run();
   report.checks.push(name);
   show();

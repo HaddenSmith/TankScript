@@ -539,6 +539,7 @@ Simple comparison:
 - The frontend and backend share the setup defaults and validation limits. Saved rosters contain ordered, source-qualified IDs, including duplicates. Restoring only resolves IDs from the available tank catalog; no source code goes into preferences.
 - React waits for preferences and tank data before enabling setup. Start Battle saves once without delaying the battle. Aborting requests and ignoring stale responses prevents the previous account's setup from being applied after switching users.
 - Failed preference requests show a notice. Old accounts use defaults; no database migration is needed. Concurrent tabs use the last completed save.
+- Authentication state already redirects login and registration to the editor. A second delayed redirect can interrupt a page the player opens afterward, so navigation belongs in the existing route guard.
 - PUT accepts one supported category: `battle` or `editor`. Updating `preferences.editor` leaves Battle settings untouched, and vice versa.
 - The editor remembers only `lastOpenedTankId`, never source code. The server verifies tank ownership. Renames retain the ID; Start New Tank or successful deletion saves `null`.
 - Load tanks and preferences together, but restore only before the player interacts. Ignore old account responses, cancel requests on unmount, and finish selection writes in order. Unsaved language drafts keep their existing behavior; they are not persisted across visits.

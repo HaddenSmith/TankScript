@@ -21,6 +21,12 @@ export async function startTankWorkflowFixture() {
       account = { username: body.username, email: body.email };
       return reply(201, account);
     }
+    if (path === '/api/auth/preferences') {
+      if (!account) return reply(401, {});
+      // Independent UI cases start with defaults; real service tests cover persistence.
+      if (request.method === 'GET') return reply(200, {});
+      if (request.method === 'PUT') return reply(200, body);
+    }
     if (request.method === 'GET' && ['/api/tanks', '/api/tanks/all'].includes(path)) {
       // Include dormant Java to also exercise the frontend's independent filter.
       return reply(200, [...tanks.values()]);

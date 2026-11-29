@@ -100,6 +100,12 @@ The November 27 review patched Vite from 8.3.1 to **8.3.8** and `source-map-js` 
 
 The production-only audit (`npm audit --omit=dev`) reports **two low-severity affected packages**, DOMPurify and its Monaco parent. Monaco 0.57.0 embeds DOMPurify 3.4.15; changing only the installed DOMPurify dependency would not replace that copy. Monaco 0.57.1 is not published on npm. Stable 0.58.0 includes DOMPurify 3.4.17 and documented editor changes, so it remains a separate upgrade to review. See the [Monaco changelog](https://github.com/microsoft/monaco-editor/blob/main/CHANGELOG.md) and [DOMPurify advisories](https://github.com/cure53/DOMPurify/security/advisories). Public Java remains disabled.
 
+The November 28 review also checked newer upstream `SAFE_FOR_TEMPLATES` advisories
+that are not included in that audit count. They affect versions below 3.4.18/3.5.0,
+so Monaco 0.58.0 would not resolve every current advisory. The inspected editor
+does not enable that mode or compile sanitized HTML as templates. See the
+[current risk assessment](PRODUCTION-REVIEW.md#security-and-remaining-limitations).
+
 The [production review and deployment checklist](PRODUCTION-REVIEW.md) records local verification, remaining risks, and the server checks required before running the deployment script. Its offline `-o` mode builds a release archive without contacting the production server. The standalone `backend/package-lock.json` is copied into the release and installed independently; keep it synchronized with `backend/package.json`.
 
 ### Live online-user counter
@@ -166,6 +172,10 @@ The current development policy accepts **7–128 characters**, with matching con
 You do not steer your tank—you program it. Write a strategy, save it as a community tank, then watch it compete in a 2D arena against other saved tanks or five official tanks spanning Easy through Overkill.
 
 ### Design
+
+The design and course-deliverable sections below preserve the original CS 260
+project history. The current implementation is described above; leaderboards,
+ranked play and persistent battle statistics remain future ideas.
 
 ![TankScript application design](frontend/public/rough_draft.png)
 
@@ -262,7 +272,7 @@ For this deliverable I did the following. I checked the box `[x]` and added a de
 - [x] **Shared application layout** - The top-level `App` component provides the shared header, navigation, and footer around the routed views. Unknown routes show a not-found message and return to the home route after three seconds.
 - [x] **Existing HTML and CSS** - I converted the previous page markup into React JSX components and preserved the TankScript content and page styling. The shared stylesheet is imported by the React app.
 - [x] **Static assets** - I moved images used by the app into `frontend/public/` and reference them from the site root.
-- [x] **Bootstrap** - I installed Bootstrap and React Bootstrap, and import Bootstrap CSS once in the app. The pages use Bootstrap classes for forms, buttons, and the battle table; they do not currently use React Bootstrap components.
+- [x] **Bootstrap** - I installed Bootstrap and React Bootstrap, and import Bootstrap CSS once in the app. Forms, buttons and the battle table use Bootstrap classes; the editor's language and saved-tank selectors use React Bootstrap dropdowns.
 - [x] **Deployment setup** - `deployWebsite.sh` packages the Vite bundle and Express server for the `startup` service.
 
 ## 🚀 React part 2: Reactivity deliverable

@@ -61,6 +61,11 @@ reports the test database name; verify it manually before removing anything.
 Credentials are read locally and never printed or written to test output.
 
 The legacy executor uses `new Function()` for trusted fixtures and benchmarks.
+`unit/frontend/authNavigation.test.jsx` uses real authentication forms and routing
+to check that a completed sign-in cannot redirect later navigation.
+`unit/deploymentRelease.test.js` uses command stubs with the actual Bash health
+function to check old-release compatibility and rejection of unhealthy new releases;
+it never deploys. It requires Bash (Git Bash on Windows).
 The QuickJS suites cover Web Worker execution deadlines and resource limits.
 The runner suite also executes mixed JavaScript/TypeScript battles and checks
 compilation caching, cancellation, and timeouts. Compiler unit tests use the
@@ -119,6 +124,10 @@ The API checks cover the three public languages' completions, TypeScript
 diagnostics, static Debugger snapshots, and reference/navigation widths at
 1440, 1280, 768 and 390 pixels. The existing Python runner page also verifies
 opaque-origin isolation, CSP, timeouts, cancellation and cleanup in development.
+The Python lab uses a fresh browser without worker inspection and an overall
+three-minute test deadline for its many cold interpreter starts. Individual
+100 ms execution budgets and 500 ms watchdogs are unchanged. Its report names
+the current check so a slow start can be distinguished from a failed timeout.
 Battle checks cover walls, periodic replenishment, 30-tick Lightning expiration, mixed-language
 snapshots and a saved legacy JavaScript tank. Reports/screenshots go into
 ignored `coverage/arena-api-browser/` and `coverage/periodic-powerups-browser/`;

@@ -1,6 +1,6 @@
 import React from 'react';
 import { useRef, useState } from 'react';
-import { NavLink, useNavigate } from 'react-router-dom';
+import { NavLink } from 'react-router-dom';
 import { ScrambleText } from '../components/ScrambleText';
 import { createAccount } from '../services/api';
 
@@ -17,7 +17,6 @@ export function Register({ onUsernameChange }) {
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const isSubmittingRef = useRef(false);
-  const navigate = useNavigate();
 
   const { longEnough } = checkPassword(password);
   const passwordRequirements = [
@@ -108,7 +107,6 @@ export function Register({ onUsernameChange }) {
         });
 
         onUsernameChange(result.data.username);
-        window.setTimeout(() => navigate('/tank-editor'), 2000);
       });
   }
 

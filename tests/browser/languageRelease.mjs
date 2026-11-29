@@ -381,6 +381,12 @@ try{
     await until('document.querySelector(".alert-danger")?.textContent.includes("Incorrect")');
     await input('#password',account.password);await click('Log in');
     await until('!!document.querySelector("#tank-language")');
+    await evaluate('document.querySelector(\'nav a[href="/about"]\').click()');
+    await until('!!document.querySelector(".about-page")');
+    await new Promise(resolve=>setTimeout(resolve,2200));
+    assert.equal(await evaluate('location.pathname'),'/about','A completed login must not redirect a later navigation');
+    await evaluate('document.querySelector(\'nav a[href="/tank-editor"]\').click()');
+    await until('!!document.querySelector("#tank-language")');
     await chrome.send('Page.reload',{},page.target.sessionId);await until('!!document.querySelector("#tank-language")');
     assert.equal(await evaluate('fetch("/api/auth/me").then(response=>response.status)'),200);
     check('Home/About navigation, logout/protected routes, rejected credentials, login and restored session');

@@ -1,12 +1,11 @@
 import React from 'react';
 import { useState } from 'react';
-import { NavLink, useNavigate } from 'react-router-dom';
+import { NavLink } from 'react-router-dom';
 import { ScrambleText } from '../components/ScrambleText';
 import { login } from '../services/api';
 
 export function Login({ onUsernameChange }) {
   const [message, setMessage] = useState(null);
-  const navigate = useNavigate();
 
   function handleSubmit(e) {
     e.preventDefault();
@@ -36,7 +35,6 @@ export function Login({ onUsernameChange }) {
         });
 
         onUsernameChange(result.data.username);
-        window.setTimeout(() => navigate('/tank-editor'), 2000);
       });
   }
 

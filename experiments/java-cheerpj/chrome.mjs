@@ -4,7 +4,7 @@ import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
 
-export async function launchChrome({ pauseNewTargets = true } = {}) {
+export async function launchChrome({ pauseNewTargets = true, inspectWorkers = true } = {}) {
   const profile = await mkdtemp(path.join(os.tmpdir(), 'tankscript-cheerpj-'));
   const executable = process.env.TANKSCRIPT_EXPERIMENT_CHROME
     ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe';
@@ -24,6 +24,10 @@ export async function launchChrome({ pauseNewTargets = true } = {}) {
   const targets = new Map();
   const network = [];
   const errors = [];
+  const targetFilter = inspectWorkers ? {} : { filter: [
+    { type: 'browser', exclude: true }, { type: 'tab', exclude: true },
+    { type: 'worker', exclude: true }, {},
+  ] };
   let nextId = 0;
   function send(method, params = {}, sessionId, timeoutMs = 180_000) {
     if (socket.readyState !== WebSocket.OPEN) return Promise.reject(new Error('Browser closed'));
@@ -51,7 +55,7 @@ export async function launchChrome({ pauseNewTargets = true } = {}) {
       try {
         await send('Runtime.enable', {}, info.sessionId);
         await send('Network.enable', {}, info.sessionId);
-        await send('Target.setAutoAttach', { autoAttach: true, waitForDebuggerOnStart: pauseNewTargets, flatten: true }, info.sessionId).catch(() => {});
+        await send('Target.setAutoAttach', { autoAttach: true, waitForDebuggerOnStart: pauseNewTargets, flatten: true, ...targetFilter }, info.sessionId).catch(() => {});
       } catch (error) {
         // Cancellation can close a worker/frame while its inspector is attaching.
         if (!/No session|closed|not found/i.test(error.message)) throw error;
@@ -77,7 +81,7 @@ export async function launchChrome({ pauseNewTargets = true } = {}) {
     }
   };
   await send('Target.setDiscoverTargets', { discover: true });
-  await send('Target.setAutoAttach', { autoAttach: true, waitForDebuggerOnStart: pauseNewTargets, flatten: true });
+  await send('Target.setAutoAttach', { autoAttach: true, waitForDebuggerOnStart: pauseNewTargets, flatten: true, ...targetFilter });
   async function newPage(url) {
     const { targetId } = await send('Target.createTarget', { url: 'about:blank' });
     let target;
