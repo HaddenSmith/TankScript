@@ -2,7 +2,14 @@ export const MIN_ARENA_SIZE = 8;
 export const MAX_ARENA_SIZE = 20;
 export const MIN_STARTING_HEALTH = 1;
 export const MAX_STARTING_HEALTH = 5;
-export const BATTLE_SPEED_OPTIONS = Object.freeze([0.01, 0.125, 0.25, 0.5, 0.75, 1]);
+
+// End a battle after this many completed game ticks, regardless of activity.
+export const MAX_BATTLE_TICKS = 1000;
+// End after this many consecutive ticks without damage to a tank.
+// Movement, shooting, wall damage and collecting power-ups do not reset this timer.
+export const MAX_TICKS_WITHOUT_DAMAGE = 125;
+
+export const BATTLE_SPEED_OPTIONS = Object.freeze([0.125, 0.25, 0.5, 0.75, 1]);
 export const DEFAULT_BATTLE_PREFERENCES = Object.freeze({
   arenaSize: 12,
   startingHealth: 3,

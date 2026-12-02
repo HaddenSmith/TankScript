@@ -56,6 +56,15 @@ separate four-tank restriction.
 After changing the shared policy, restart Express and start a fresh battle.
 Production pages also need a new frontend build to receive source changes.
 
+The Battle page's **Tick Inspector** shows submitted actions in expandable objects,
+newest tick first. Tank numbers distinguish duplicate instances; `null` means no
+action, and errors show the runner's code and message. Blocked moves still show
+the attempted action. The full battle history stays in browser memory (up to the
+engine's 1,000-tick limit), clears on reset or navigation, and is never saved or sent.
+`MAX_BATTLE_TICKS` and `MAX_TICKS_WITHOUT_DAMAGE` in `shared/battlePreferences.js`
+configure the total limit and the 125-tick no-damage stop. Only tank damage resets
+the latter; moving, firing, wall damage and collecting pickups do not.
+
 ### Official tanks
 
 The five [official tanks](frontend/src/game/builtInTanks/README.md) range from

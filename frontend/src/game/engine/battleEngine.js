@@ -2,6 +2,7 @@ import { Arena } from './arena.js';
 import { createTankScriptStates } from '../tank-script/shared/tankScriptSnapshot.js';
 import { createTankScriptApi } from '../tank-script/shared/tankScriptApi.js';
 import { executeTankScript } from '../tank-script/javascript/tankScriptExecutor.js';
+import { MAX_BATTLE_TICKS, MAX_TICKS_WITHOUT_DAMAGE } from '../../../../shared/battlePreferences.js';
 
 export class BattleEngine {
   #lastTickEvents = [];
@@ -9,8 +10,8 @@ export class BattleEngine {
   #lastProgressTick = 0;
   #battleEnded = false;
 
-  static MAX_TICKS = 1000;
-  static MAX_NO_PROGRESS_TICKS = 125;
+  static MAX_TICKS = MAX_BATTLE_TICKS;
+  static MAX_NO_PROGRESS_TICKS = MAX_TICKS_WITHOUT_DAMAGE;
 
   constructor(width, height, walls = false, powerups = false) {
     this.arena = new Arena(width, height, walls);
