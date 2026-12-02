@@ -159,6 +159,7 @@ export function Battle({ username }) {
   const tickIntervalLabel = tickIntervalSeconds === 1
     ? '1.0'
     : String(tickIntervalSeconds);
+  const tickSpeedDescription = `${tickIntervalSeconds === 0.01 ? 'Ultra Fast · ' : ''}${tickIntervalLabel} seconds per tick`;
   const arena = battleState?.arena ?? {
     ...EMPTY_ARENA,
     width: arenaSize,
@@ -633,7 +634,7 @@ export function Battle({ username }) {
                     <div className="battle-size-heading">
                       <label htmlFor="battle-speed">Battle Speed</label>
                       <output htmlFor="battle-speed">
-                        {tickIntervalLabel} seconds per tick
+                        {tickSpeedDescription}
                       </output>
                     </div>
                     <input
@@ -646,11 +647,11 @@ export function Battle({ username }) {
                       step="1"
                       value={BATTLE_SPEED_OPTIONS.indexOf(tickIntervalSeconds)}
                       onChange={handleBattleSpeedChange}
-                      aria-valuetext={`${tickIntervalLabel} seconds per tick`}
+                      aria-valuetext={tickSpeedDescription}
                       aria-describedby="battle-speed-help"
                     />
                     <p className="battle-field-help" id="battle-speed-help">
-                      Lower intervals advance the battle faster.
+                      Lower intervals advance the battle faster. Execution and rendering can take longer than the selected interval.
                     </p>
                   </div>
                 </div>

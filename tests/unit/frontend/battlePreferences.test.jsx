@@ -65,6 +65,19 @@ test('waits for preferences and available tanks, then restores settings, duplica
   expect(document.querySelectorAll('.battle-powerup')).toHaveLength(2);
 });
 
+test.each(BATTLE_SPEED_OPTIONS)('restores and persists supported speed %s without changing it on reset', async speed => {
+  getUserPreferences.mockResolvedValue({ ok: true, data: preferences({ battleSpeed: speed,
+    lastSelectedTanks: ['builtin:easy', 'builtin:easy'],
+  }) });
+  render(<Battle username="Pilot" />); await ready();
+  expect(screen.getByLabelText('Battle Speed')).toHaveValue(String(BATTLE_SPEED_OPTIONS.indexOf(speed)));
+  if (speed === 0.01) expect(screen.getByLabelText('Battle Speed')).toHaveAttribute('aria-valuetext', 'Ultra Fast · 0.01 seconds per tick');
+  await start();
+  expect(updateUserPreferences.mock.calls[0][0].battle.battleSpeed).toBe(speed);
+  fireEvent.click(screen.getByRole('button', { name: 'Reset Battle' }));
+  expect(screen.getByLabelText('Battle Speed')).toHaveValue(String(BATTLE_SPEED_OPTIONS.indexOf(speed)));
+});
+
 test('keeps legacy defaults and saves only on Start, preserving reset behavior', async () => {
   render(<Battle username="Pilot" />); await ready();
   expect(screen.getByLabelText('Arena size')).toHaveValue('12');

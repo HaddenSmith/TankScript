@@ -6,6 +6,7 @@ import { preview } from 'vite';
 import { readMongoUri } from '../../backend/mongoConfig.js';
 import { startLiveService, stopLiveService } from '../helpers/liveService.cjs';
 import { launchChrome } from '../../experiments/java-cheerpj/chrome.mjs';
+import { BATTLE_SPEED_OPTIONS } from '../../shared/battlePreferences.js';
 
 // Real production UI/Express, with accounts and preferences in a disposable database only.
 const databaseName = 'tankscript_test_' + randomBytes(10).toString('hex');
@@ -95,7 +96,7 @@ try {
   }
   await login(first); await openBattle();
   assert.equal(await stored(first), undefined);
-  await range('arena-size', 16); await range('starting-health', 5); await range('battle-speed', 1);
+  await range('arena-size', 16); await range('starting-health', 5); await range('battle-speed', BATTLE_SPEED_OPTIONS.indexOf(0.25));
   await evaluate('document.querySelector("#enable-walls").click()');
   await evaluate('document.querySelector("#enable-powerups").click()');
   for (const name of ['Firefly (Easy)', 'Firefly (Easy)', `Preference JS (${first.username})`, `Preference JS (${first.username})`,

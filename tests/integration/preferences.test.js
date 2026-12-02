@@ -18,6 +18,14 @@ describe('authenticated user preferences', () => {
   });
   afterAll(stopLiveService);
 
+  test.each([0.01, 0.125])('persists Ultra Fast and regular speed %s', async battleSpeed => {
+    const saved = await request(baseUrl).put('/api/auth/preferences').set('Cookie', ownerCookie)
+      .send(valid({ battleSpeed })).expect(200);
+    expect(saved.body.battle.battleSpeed).toBe(battleSpeed);
+    const restored = await request(baseUrl).get('/api/auth/preferences').set('Cookie', ownerCookie).expect(200);
+    expect(restored.body.battle.battleSpeed).toBe(battleSpeed);
+  });
+
   test('requires authentication on both endpoints', async () => {
     await request(baseUrl).get('/api/auth/preferences').expect(401);
     await request(baseUrl).put('/api/auth/preferences').send(valid()).expect(401);

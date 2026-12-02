@@ -24,6 +24,13 @@ including duplicate tanks in their original order. Deleted or unavailable tanks
 are skipped. A failed save does not stop the battle; a notice explains the failure.
 Reset keeps the current setup, and older accounts retain the existing defaults.
 
+**Ultra Fast** requests a `0.01`-second (10 ms) tick interval. The existing speeds
+remain available and the default is still `0.5`. Execution and rendering finish
+before the next tick starts, so demanding battles slow down instead of overlapping
+ticks or queuing catch-up work. This is not a guarantee of 100 ticks or frames per
+second; use a slower setting on devices that struggle. See the
+[speed and participant-limit review](benchmarks/ULTRA-FAST-AND-PARTICIPANTS.md).
+
 The Tank Editor reopens your last selected saved tank when it is still available
 and belongs to your account. Selecting another tank or creating one remembers its
 stable ID; renaming it keeps that ID. **Start New Tank** and successful deletion

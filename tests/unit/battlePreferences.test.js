@@ -20,6 +20,14 @@ describe('editor preference validation', () => {
 });
 
 describe('battle preference validation', () => {
+  test('adds Ultra Fast without changing defaults, existing speeds or participant limits', () => {
+    expect(BATTLE_SPEED_OPTIONS).toEqual([0.01, 0.125, 0.25, 0.5, 0.75, 1]);
+    expect(DEFAULT_BATTLE_PREFERENCES.battleSpeed).toBe(0.5);
+    expect(validateUserPreferences(valid({ battleSpeed: 0.01 }))).toBeNull();
+    expect(maxBattleParticipants(8)).toBe(6);
+    expect(maxBattleParticipants(20)).toBe(12);
+  });
+
   test('accepts defaults, supported speeds, boundary values and duplicate stable references', () => {
     for (const battleSpeed of BATTLE_SPEED_OPTIONS) expect(validateUserPreferences(valid({ battleSpeed }))).toBeNull();
     for (const arenaSize of [8, 20]) for (const startingHealth of [1, 5]) {

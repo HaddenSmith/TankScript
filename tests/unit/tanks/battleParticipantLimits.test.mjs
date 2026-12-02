@@ -23,6 +23,30 @@ const protocol = await withPolicy('../../../frontend/src/game/tank-script/shared
 const controller = await withPolicy('../../../frontend/src/game/battleController.js');
 const tank = { id: 'same-saved-id', name: 'Duplicate', code: 'shoot();', color: '#317d84' };
 
+test('the proposed fourteen-tank policy fits every supported arena without changing production limits', async () => {
+  const proposedURL = dataURL(withTestParticipantLimit(readFileSync(sharedURL, 'utf8'), 'Math.min(14, Math.floor(arenaSize / 2) + 4)'));
+  const proposed = await import(proposedURL);
+  const limits = await withPolicy('../../../frontend/src/game/tank-script/shared/tankScriptRunnerProtocol.js', proposedURL);
+  const placement = await withPolicy('../../../frontend/src/game/battleController.js', proposedURL);
+  assert.equal(maxBattleParticipants(20), 12);
+  assert.equal(proposed.maxBattleParticipants(8), 8);
+  assert.equal(limits.TANK_SCRIPT_LIMITS.participants, 14);
+  assert.equal(limits.TANK_SCRIPT_LIMITS.workerBatchMs, 1700);
+  for (let size = 8; size <= 20; size++) {
+    const count = proposed.maxBattleParticipants(size);
+    const preferences = { battle: { ...proposed.DEFAULT_BATTLE_PREFERENCES, arenaSize: size,
+      battleSpeed: 0.01, lastSelectedTanks: Array(count).fill('builtin:easy') } };
+    assert.equal(proposed.validateUserPreferences(preferences), null);
+    const engine = placement.createBattleFromSelectedTanks(Array(count).fill(tank), size, 3, true, true);
+    assert.equal(new Set(engine.arena.tanks.map(tank => `${tank.x},${tank.y}`)).size, count);
+    assert.ok(engine.arena.tanks.every(tank => !engine.arena.isTankOutOfBounds(tank) && !engine.arena.isPositionOccupiedByWall(tank.x, tank.y)));
+    engine.resolveTick({});
+    assert.equal(engine.arena.hearts.length, 1);
+    assert.equal(engine.arena.lightnings.length, 1);
+    assert.ok([...engine.arena.hearts, ...engine.arena.lightnings].every(pickup => !engine.arena.isPositionOccupiedByTank(pickup.x, pickup.y)));
+  }
+});
+
 test('the normal runner ceiling and batch deadline derive from the current policy', () => {
   const maximum = maxBattleParticipants(MAX_ARENA_SIZE);
   assert.equal(TANK_SCRIPT_LIMITS.participants, maximum);

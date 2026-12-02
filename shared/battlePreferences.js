@@ -16,7 +16,8 @@ export const LIGHTNING_DURATION_TICKS = 30;
 // 0, interval, 2 * interval, ... while power-ups are enabled.
 export const POWERUP_SPAWN_INTERVAL_TICKS = 75;
 
-export const BATTLE_SPEED_OPTIONS = Object.freeze([0.125, 0.25, 0.5, 0.75, 1]);
+// Requested seconds between tick starts; slow execution/rendering delays the next tick.
+export const BATTLE_SPEED_OPTIONS = Object.freeze([0.01, 0.125, 0.25, 0.5, 0.75, 1]);
 export const DEFAULT_BATTLE_PREFERENCES = Object.freeze({
   arenaSize: 12,
   startingHealth: 3,

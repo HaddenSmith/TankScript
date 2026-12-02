@@ -467,6 +467,34 @@ describe('battle setup and results', () => {
     expect(within(screen.getByRole('region', { name: 'Tick Inspector' })).getAllByRole('button')).toHaveLength(2);
   });
 
+  test('Ultra Fast waits for a slow batch, pauses safely, and discards a late reset response', async () => {
+    let finishFirst, finishSecond;
+    runTick.mockImplementationOnce(() => new Promise(resolve => { finishFirst = resolve; }))
+      .mockImplementationOnce(() => new Promise(resolve => { finishSecond = resolve; }));
+    render(<Battle username="Pilot" />);
+    await act(async () => {});
+    for (let i = 0; i < 2; i++) fireEvent.click(screen.getByRole('button', { name: 'Add one Firefly (Easy)' }));
+    fireEvent.change(screen.getByLabelText('Battle Speed'), { target: { value: String(BATTLE_SPEED_OPTIONS.indexOf(0.01)) } });
+    await startBattle();
+    await advance(9); expect(runTick).not.toHaveBeenCalled();
+    await advance(1); expect(runTick).toHaveBeenCalledTimes(1);
+    await advance(1000); expect(runTick).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole('button', { name: 'Pause Battle' }));
+    await act(async () => finishFirst({ results: [{ tankId: 1, command: { action: 'moveRight' } }] }));
+    await advance(1000);
+    expect(screen.getByText('TICK 0 / 1000')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Resume Battle' }));
+    await advance(0);
+    expect(screen.getByText('TICK 1 / 1000')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Tick 1 actions' })).toBeInTheDocument();
+    await advance(10); expect(runTick).toHaveBeenCalledTimes(2);
+    fireEvent.click(screen.getByRole('button', { name: 'Reset Battle' }));
+    await act(async () => finishSecond({ results: [{ tankId: 1, command: { action: 'moveRight' } }] }));
+    expect(screen.getByText('TICK 0 / 1000')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Tick 1 actions' })).not.toBeInTheDocument();
+    expect(createTankScriptBattleRunner.mock.calls[0][1].signal.aborted).toBe(true);
+  });
+
   test('aborts initialization on reset and disposes a late runner', async () => {
     let finishStartup;
     createTankScriptBattleRunner.mockImplementationOnce(() => new Promise((resolve) => { finishStartup = resolve; }));
