@@ -9,6 +9,7 @@ import { BattleEngine } from '../../../frontend/src/game/engine/battleEngine.js'
 import { Arena } from '../../../frontend/src/game/engine/arena.js';
 import { Heart } from '../../../frontend/src/game/engine/heart.js';
 import { Lightning } from '../../../frontend/src/game/engine/lightning.js';
+import { Wall } from '../../../frontend/src/game/engine/wall.js';
 import { TankScriptCompileError } from '../../../frontend/src/game/tank-script/shared/tankScriptRunnerProtocol.js';
 import { BATTLE_SPEED_OPTIONS } from '../../../shared/battlePreferences.js';
 
@@ -314,8 +315,7 @@ describe('battle setup and results', () => {
 
     fireEvent.change(screen.getByLabelText('Battle Speed'), { target: { value: String(BATTLE_SPEED_OPTIONS.indexOf(0.125)) } });
     await startBattle();
-    expect(screen.getByText(/Battle started: Tank #1 \(Firefly \(Easy\)\), Tank #2 \(Firefly \(Easy\)\)/))
-      .toBeInTheDocument();
+    expect(screen.getByText(/No completed ticks yet/)).toBeInTheDocument();
     expect(screen.getAllByRole('img', { name: /Firefly \(Easy\), x/ })[0])
       .toHaveStyle({ '--tank-color': '#317d84' });
 
@@ -323,7 +323,8 @@ describe('battle setup and results', () => {
 
     expect(screen.getByText('TICK 125 / 1000')).toBeInTheDocument();
     expect(screen.getByText('Draw! No damage for 125 ticks.')).toBeInTheDocument();
-    expect(screen.getByText(/Battle ended\./)).toBeInTheDocument();
+    expect(within(screen.getByRole('region', { name: 'Tick Inspector' })).getAllByRole('button')).toHaveLength(125);
+    expect(screen.getByRole('button', { name: 'Tick 125 actions' })).toHaveAttribute('aria-expanded', 'false');
     expect(dispose).toHaveBeenCalledTimes(1);
 
     fireEvent.click(screen.getByRole('button', { name: 'Edit Setup' }));
@@ -331,9 +332,9 @@ describe('battle setup and results', () => {
 
     expect(screen.getByText('TICK 0 / 1000')).toBeInTheDocument();
     expect(screen.getByLabelText('1 Firefly (Easy) selected')).toHaveTextContent('1');
-    expect(screen.queryByText(/Battle ended\./)).not.toBeInTheDocument();
+    expect(screen.getByText(/No completed ticks yet/)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Start Battle' })).toBeDisabled();
-  });
+  }, 15_000);
 
   test('shows the winning tank’s saved language in the result', async () => {
     getAllTanks.mockResolvedValue({ ok: true, data: [
@@ -407,7 +408,7 @@ describe('battle setup and results', () => {
     expect(screen.getByText('TICK 0 / 1000')).toBeInTheDocument();
   });
 
-  test('reports Python failures once while healthy participants keep running', async () => {
+  test('records Python failures on each completed tick while healthy participants keep running', async () => {
     getAllTanks.mockResolvedValue({ ok: true, data: [
       { id: 'python', name: 'Python', ownerUsername: 'Pilot', code: 'raise ValueError()', language: 'python', color: '#317d84' },
     ] });
@@ -423,7 +424,11 @@ describe('battle setup and results', () => {
     await advance(500);
     await advance(500);
     expect(screen.getByText('TICK 2 / 1000')).toBeInTheDocument();
-    expect(screen.getAllByText(/Tank #1: Python: Line 1: ValueError: broken$/)).toHaveLength(1);
+    fireEvent.click(screen.getByRole('button', { name: 'Tick 1 actions' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Tick 2 actions' }));
+    expect(screen.getAllByText(/Python: Line 1: ValueError: broken$/)).toHaveLength(2);
+    expect(screen.getAllByText('"RUNTIME_ERROR"')).toHaveLength(2);
+    expect(screen.getAllByText('"rotateLeft"')).toHaveLength(2);
     fireEvent.click(screen.getByRole('button', { name: 'Reset Battle' }));
     expect(createTankScriptBattleRunner.mock.calls[0][1].signal.aborted).toBe(true);
   });
@@ -447,16 +452,19 @@ describe('battle setup and results', () => {
     await advance(1000);
     expect(screen.getByText('TICK 0 / 1000')).toBeInTheDocument();
     expect(runTick).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole('button', { name: 'Tick 1 actions' })).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Resume Battle' }));
     await advance(0);
     expect(screen.getByText('TICK 1 / 1000')).toBeInTheDocument();
     expect(runTick).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole('button', { name: 'Tick 1 actions' })).toBeInTheDocument();
     await advance(124);
     expect(runTick).toHaveBeenCalledTimes(1);
     await advance(1);
     expect(screen.getByText('TICK 2 / 1000')).toBeInTheDocument();
     expect(runTick).toHaveBeenCalledTimes(2);
+    expect(within(screen.getByRole('region', { name: 'Tick Inspector' })).getAllByRole('button')).toHaveLength(2);
   });
 
   test('aborts initialization on reset and disposes a late runner', async () => {
@@ -476,6 +484,7 @@ describe('battle setup and results', () => {
     await advance(1000);
     expect(runTick).not.toHaveBeenCalled();
     expect(screen.getByText('TICK 0 / 1000')).toBeInTheDocument();
+    expect(screen.getByText(/No completed ticks yet/)).toBeInTheDocument();
   });
 
   test('discards a reset battle response after a new battle starts and aborts on navigation', async () => {
@@ -496,6 +505,7 @@ describe('battle setup and results', () => {
     await act(async () => finishOldTick({ results: [{ tankId: 1, command: { action: 'moveRight' } }] }));
     expect(screen.getByText('TICK 0 / 1000')).toBeInTheDocument();
     expect(runTick).toHaveBeenCalledTimes(2);
+    expect(screen.getByText(/No completed ticks yet/)).toBeInTheDocument();
     unmount();
     expect(createTankScriptBattleRunner.mock.calls[1][1].signal.aborted).toBe(true);
     await act(async () => finishNewTick({ results: [] }));
@@ -517,6 +527,76 @@ describe('battle setup and results', () => {
     expect(createTankScriptBattleRunner.mock.calls[0][1].signal.aborted).toBe(true);
     await advance(1000);
     expect(runTick).toHaveBeenCalledTimes(1);
+    expect(screen.getByText(/No completed ticks yet/)).toBeInTheDocument();
+  });
+
+  test('records blocked attempts and simultaneous actions under distinct duplicate instance IDs', async () => {
+    jest.spyOn(Arena.prototype, 'generateWalls').mockImplementation(function () {
+      this.addWall(new Wall(1, 5));
+    });
+    runTick.mockResolvedValueOnce({ results: [
+      { tankId: 2, command: { action: 'moveLeft' } },
+      { tankId: 1, command: { action: 'moveUp' } },
+    ] });
+    render(<Battle username="Pilot" />);
+    await act(async () => {});
+    for (let i = 0; i < 2; i++) fireEvent.click(screen.getByRole('button', { name: 'Add one Firefly (Easy)' }));
+    fireEvent.click(screen.getByLabelText('Enable Walls'));
+    await startBattle();
+    await advance(500);
+    fireEvent.click(screen.getByRole('button', { name: 'Tick 1 actions' }));
+    const first = screen.getByText('"Firefly (Easy) #1"').parentElement;
+    const second = screen.getByText('"Firefly (Easy) #2"').parentElement;
+    expect(first).toHaveTextContent('"moveUp"');
+    expect(second).toHaveTextContent('"moveLeft"');
+    expect(screen.getByRole('img', { name: /Firefly.*x 1, y 6, health 3/ })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: /Firefly.*x 9, y 6, health 3/ })).toBeInTheDocument();
+    await advance(500);
+    expect(screen.getByRole('button', { name: 'Tick 1 actions' })).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('button', { name: 'Tick 2 actions' })).toHaveAttribute('aria-expanded', 'false');
+    fireEvent.click(screen.getByRole('button', { name: 'Reset Battle' }));
+    expect(screen.queryByRole('button', { name: 'Tick 1 actions' })).not.toBeInTheDocument();
+    await startBattle();
+    expect(screen.getByText(/No completed ticks yet/)).toBeInTheDocument();
+    await advance(500);
+    expect(screen.getByRole('button', { name: 'Tick 1 actions' })).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  test('clears history and aborts execution when leaving or restoring a cached page', async () => {
+    render(<Battle username="Pilot" />);
+    await act(async () => {});
+    for (let i = 0; i < 2; i++) fireEvent.click(screen.getByRole('button', { name: 'Add one Firefly (Easy)' }));
+    await startBattle();
+    await advance(500);
+    expect(screen.getByRole('button', { name: 'Tick 1 actions' })).toBeInTheDocument();
+    act(() => window.dispatchEvent(new Event('pagehide')));
+    expect(createTankScriptBattleRunner.mock.calls[0][1].signal.aborted).toBe(true);
+    expect(screen.getByText(/No completed ticks yet/)).toBeInTheDocument();
+    await startBattle();
+    await advance(500);
+    act(() => window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })));
+    expect(createTankScriptBattleRunner.mock.calls[1][1].signal.aborted).toBe(true);
+    expect(screen.getByText(/No completed ticks yet/)).toBeInTheDocument();
+  });
+
+  test('includes a tank destroyed during a tick, then omits it from later ticks and reports timeouts without actions', async () => {
+    runTick.mockImplementation(async states => ({ results: states.map(({ tankId }) => tankId === 1
+      ? { tankId, command: { action: 'moveLeft' } }
+      : tankId === 2 ? { tankId, error: { code: 'EXECUTION_TIMEOUT', message: 'Time limit exceeded.' } }
+        : { tankId }) }));
+    render(<Battle username="Pilot" />);
+    await act(async () => {});
+    for (let i = 0; i < 3; i++) fireEvent.click(screen.getByRole('button', { name: 'Add one Firefly (Easy)' }));
+    await startBattle();
+    for (let tick = 0; tick < 5; tick++) await advance(500);
+    fireEvent.click(screen.getByRole('button', { name: 'Tick 4 actions' }));
+    expect(screen.getByText('"Firefly (Easy) #1"')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Tick 4 actions' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Tick 5 actions' }));
+    expect(screen.queryByText('"Firefly (Easy) #1"')).not.toBeInTheDocument();
+    expect(screen.getByText('"EXECUTION_TIMEOUT"')).toBeInTheDocument();
+    expect(screen.getByText('// no action')).toBeInTheDocument();
+    expect(within(screen.getByRole('region', { name: 'Tick Inspector' })).getAllByRole('button')).toHaveLength(5);
   });
 
 });

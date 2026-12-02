@@ -4,7 +4,7 @@ import { render, screen } from '@testing-library/react';
 import { describe, expect, test } from '@jest/globals';
 import { BattleArena } from '../../../frontend/src/battle/components/BattleArena.jsx';
 import { createBattleFromSelectedTanks } from '../../../frontend/src/game/battleController.js';
-import { createBattleEventsFromSnapshots, createBattleStateSnapshot } from '../../../frontend/src/game/battleState.js';
+import { createBattleStateSnapshot } from '../../../frontend/src/game/battleState.js';
 import { Heart } from '../../../frontend/src/game/engine/heart.js';
 import { Lightning } from '../../../frontend/src/game/engine/lightning.js';
 
@@ -50,7 +50,6 @@ describe('power-ups in trusted rendering snapshots', () => {
     expect(healed.arena.tanks[0]).toMatchObject({ health: 3, maxHealth: 3, hasLightningPowerup: false });
     expect(before.arena.hearts).toEqual([{ x: 2, y: 6 }]);
     expect(before.arena.tanks[0].health).toBe(2);
-    expect(createBattleEventsFromSnapshots(before, healed)).toContain('Collector healed (2 -> 3 health).');
 
     engine.resolveTick({ 1: 'moveRight' });
     const upgraded = createBattleStateSnapshot(engine, 3);
@@ -59,7 +58,6 @@ describe('power-ups in trusted rendering snapshots', () => {
     expect(screen.getByRole('img', { name: /Collector,.*lightning upgrade/ })).toBeInTheDocument();
     expect(document.querySelector('.battle-tank__lightning')).toBeInTheDocument();
     expect(upgraded.arena.tanks[0].lightningTicksRemaining).toBe(30);
-    expect(createBattleEventsFromSnapshots(healed, upgraded)).toContain('Collector collected lightning. Future bullets travel twice as fast for the next 30 ticks.');
     expect(engine.getTankScriptStates()[0]).not.toHaveProperty('hearts');
     expect(engine.getTankScriptStates()[0].allTanks[0]).not.toHaveProperty('hasLightningPowerup');
   });

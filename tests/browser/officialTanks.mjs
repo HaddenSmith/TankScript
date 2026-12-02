@@ -64,11 +64,15 @@ try {
       if (await evaluate(`document.body.innerText.includes('Pause Battle')`)) await click('Pause Battle');
       const state = await evaluate(`({tick:${tick}, participants:document.querySelectorAll('.battle-participant').length,
         errors:[...document.querySelectorAll('.alert-danger')].map(node=>node.textContent),
-        feed:document.querySelector('#realtime-battle-feed').textContent})`);
+        completedTicks:document.querySelectorAll('.tick-inspector-entry').length})`);
       assert.ok(state.tick > 0);
       assert.equal(state.participants, size === 20 ? 12 : 6);
       assert.deepEqual(state.errors, []);
-      assert.doesNotMatch(state.feed, /timeout|timed out|runtime error|failed|disabled|exceeded|error:/i);
+      // Action objects render on expansion; inspect every retained tick for runner errors.
+      await evaluate('document.querySelectorAll(".tick-inspector-toggle").forEach(button => button.click())');
+      await until('[...document.querySelectorAll(".tick-inspector-toggle")].every(button => button.getAttribute("aria-expanded") === "true")');
+      assert.equal(await evaluate('document.querySelectorAll(".tick-inspector-error").length'), 0);
+      assert.equal(state.completedTicks, state.tick);
       report.battles.push({ size, walls, powerups, ...state });
       console.log(`PASS: ${size} cells, walls ${walls}, powerups ${powerups}, ${state.tick} ticks`);
       for (const width of [1280, 390]) {

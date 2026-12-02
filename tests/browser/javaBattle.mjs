@@ -222,7 +222,7 @@ try{
     check('Actual four-language Battle page: local file, pause, resume and reset');
     await click('Start Battle');await until('document.body.innerText.includes("BATTLE COMPLETE")');
     await until('document.querySelectorAll(\'iframe[title="Experimental Java execution"],iframe[title="Python execution"]\').length===0');
-    check('Actual battle completes at the unchanged stalemate limit and cleans up',await evaluate('document.querySelector("#realtime-battle-feed").innerText.slice(-400)'));
+    check('Actual battle completes at the unchanged stalemate limit and cleans up',await evaluate('document.querySelectorAll(".tick-inspector-entry").length'));
     await click('Reset Battle');
     await writeFile(filename,source+'\n// new revision for cancellation');
     await loadFile();

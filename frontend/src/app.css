@@ -454,7 +454,7 @@ main {
 .battle-setup h2,
 .battle-arena-panel h2,
 .battle-info-panel h2,
-.battle-feed-panel h2 {
+.tick-inspector h2 {
   margin-top: 0;
 }
 
@@ -1199,7 +1199,7 @@ main {
   }
 }
 
-.battle-feed-panel {
+.tick-inspector {
   margin-top: 2rem;
   padding: 1.5rem;
   border: 1px solid var(--navy);
@@ -1208,12 +1208,15 @@ main {
   color: var(--paper);
 }
 
-.battle-feed-panel h2 {
+.tick-inspector h2 {
   color: var(--paper);
 }
 
-#realtime-battle-feed {
-  padding: 1rem;
+.tick-inspector-history {
+  max-height: 28rem;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  padding: 0.4rem;
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background-color: rgb(0 0 0 / 14%);
@@ -1222,13 +1225,72 @@ main {
   font-size: 0.85rem;
 }
 
-#realtime-battle-feed p {
-  margin: 0.25rem 0;
+.tick-inspector .battle-label {
+  color: var(--code-api);
 }
 
-#realtime-battle-feed .battle-feed-empty {
-  color: rgb(229 233 234 / 72%);
+.tick-inspector-help,
+.tick-inspector-empty {
+  color: var(--code-comment);
+  font-size: 0.8rem;
 }
+
+.tick-inspector-empty {
+  margin: 0;
+  padding: 0.75rem;
+}
+
+.tick-inspector-entry + .tick-inspector-entry {
+  border-top: 1px solid #354955;
+}
+
+.tick-inspector-toggle {
+  width: 100%;
+  padding: 0.5rem;
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+
+.tick-inspector-toggle:hover,
+.tick-inspector-toggle[aria-expanded="true"] {
+  background-color: rgb(117 221 210 / 6%);
+}
+
+.tick-inspector-toggle:focus-visible {
+  outline: 2px solid var(--code-api);
+  outline-offset: -2px;
+}
+
+.tick-inspector-caret {
+  display: inline-block;
+  width: 1.25rem;
+  color: var(--code-comment);
+}
+
+.tick-inspector-actions {
+  padding: 0.1rem 0.5rem 0 2.5rem;
+}
+
+.tick-inspector-row {
+  margin-bottom: 0.25rem;
+}
+
+.tick-inspector-close {
+  margin: 0;
+  padding: 0 0.5rem 0.5rem 1.75rem;
+}
+
+.tick-inspector-key { color: var(--code-string); }
+.tick-inspector-action { color: var(--code-api); }
+.tick-inspector-number { color: var(--code-number); }
+.tick-inspector-null { color: var(--code-keyword); }
+.tick-inspector-comment,
+.tick-inspector-punctuation { color: var(--code-comment); }
+.tick-inspector-error { color: #f7a3a3; }
 
 header {
   display: flex;
@@ -1504,7 +1566,7 @@ nav a:focus-visible {
   .battle-arena-panel,
   .battle-info-panel,
   .battle-setup,
-  .battle-feed-panel {
+  .tick-inspector {
     padding: 1rem;
   }
 

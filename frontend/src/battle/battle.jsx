@@ -10,6 +10,7 @@ import { DEFAULT_TANK_COLOR } from '../game/tankColors.js';
 import { TankLanguageLogo } from '../components/TankLanguageLogo.jsx';
 import { BattleArena } from './components/BattleArena';
 import { BattleParticipant } from './components/BattleParticipant.jsx';
+import { TickInspector } from './components/TickInspector.jsx';
 import {
   BATTLE_SPEED_OPTIONS,
   MAX_ARENA_SIZE,
@@ -17,13 +18,12 @@ import {
   createBattleFromSelectedTanks,
   maxBattleParticipants,
 } from '../game/battleController.js';
-import { createBattleEventsFromSnapshots, createBattleStateSnapshot } from '../game/battleState.js';
+import { createBattleTickActions, createBattleStateSnapshot } from '../game/battleState.js';
 
 const DEFAULT_ARENA_SIZE = DEFAULT_BATTLE_PREFERENCES.arenaSize;
 const DEFAULT_STARTING_HEALTH = DEFAULT_BATTLE_PREFERENCES.startingHealth;
 const DEFAULT_TICK_INTERVAL_SECONDS = DEFAULT_BATTLE_PREFERENCES.battleSpeed;
 const PREFERENCE_REQUEST_TIMEOUT_MS = 8000;
-const MAX_BATTLE_EVENTS = 50;
 const BUILT_IN_DIFFICULTY_ORDER = {
   easy: 0,
   medium: 1,
@@ -160,7 +160,7 @@ export function Battle({ username }) {
     width: arenaSize,
     height: arenaSize,
   };
-  const events = battleState?.events ?? [];
+  const tickHistory = battleState?.tickHistory ?? [];
   const result = battleState?.result ?? null;
   const tickCount = battleState?.tickCount ?? 0;
   const battleStatus = {
@@ -178,7 +178,17 @@ export function Battle({ username }) {
     battle?.controller.abort();
   }, []);
 
-  useLayoutEffect(() => stopBattle, [stopBattle]);
+  useLayoutEffect(() => {
+    // A back/forward-cache restore can keep React mounted between page visits.
+    const handlePageShow = event => { if (event.persisted) resetBattle(); };
+    window.addEventListener('pagehide', resetBattle);
+    window.addEventListener('pageshow', handlePageShow);
+    return () => {
+      window.removeEventListener('pagehide', resetBattle);
+      window.removeEventListener('pageshow', handlePageShow);
+      stopBattle();
+    };
+  }, [stopBattle]);
 
   const reportBattleError = useCallback((error) => {
     console.error('TankScript battle stopped:', error);
@@ -214,7 +224,6 @@ export function Battle({ username }) {
       pendingTick: null,
       tickStartedAt: null,
       paused: false,
-      reportedErrors: new Map(),
     };
     activeBattleRef.current = battle;
     saveBattlePreferences();
@@ -222,8 +231,7 @@ export function Battle({ username }) {
     setBattleError('');
     setLoadingMessage('');
     const snapshot = createBattleStateSnapshot(engine, startingHealth);
-    const roster = participants.map(({ definition }, index) => `Tank #${index + 1} (${definition.name})`);
-    setBattleState({ ...snapshot, events: [`Initializing tanks: ${roster.join(', ')}.`], result: null, tickCount: 0 });
+    setBattleState({ ...snapshot, tickHistory: [], result: null, tickCount: 0 });
     setBattlePhase('starting');
     setSetupCollapsed(true);
     window.requestAnimationFrame(() => {
@@ -260,7 +268,6 @@ export function Battle({ username }) {
         await battle.runner.dispose();
         return;
       }
-      setBattleState((current) => ({ ...current, events: [`Battle started: ${roster.join(', ')}.`] }));
       setBattlePhase('running');
     } catch (error) {
       if (activeBattleRef.current === battle) {
@@ -328,7 +335,10 @@ export function Battle({ username }) {
         for (const { tankId, command } of results) {
           if (command) commands[tankId] = command.action;
         }
+        // Capture submissions before resolution can block moves or destroy tanks.
+        const actions = createBattleTickActions(battle.engine.arena.tanks, results);
         const tickResult = battle.engine.resolveTick(commands);
+        const completedTick = battle.engine.getTickCount();
         const snapshot = createBattleStateSnapshot(battle.engine, startingHealth);
         const tickEffects = battle.engine.getLastTickEvents().map((effect) => ({
           ...effect,
@@ -337,22 +347,12 @@ export function Battle({ username }) {
         if (tickEffects.length > 0) {
           setActiveEffects((currentEffects) => [...currentEffects, ...tickEffects]);
         }
-        const newEvents = createBattleEventsFromSnapshots(battleState, snapshot, tickResult);
-        for (const { tankId, error } of results) {
-          const message = error?.message ?? error?.code;
-          if (!error) {
-            battle.reportedErrors.delete(tankId);
-          } else if (battle.reportedErrors.get(tankId) !== message) {
-            battle.reportedErrors.set(tankId, message);
-            newEvents.push(`Tank #${tankId}: ${message}`);
-          }
-        }
-        const nextEvents = [...battleState.events, ...newEvents].slice(-MAX_BATTLE_EVENTS);
         setBattleState({
           ...snapshot,
-          events: nextEvents,
+          // Retain the full battle; BattleEngine already ends at MAX_TICKS.
+          tickHistory: [{ tick: completedTick, actions }, ...battleState.tickHistory],
           result: tickResult,
-          tickCount: battle.engine.getTickCount(),
+          tickCount: completedTick,
         });
 
         if (tickResult !== null) {
@@ -783,17 +783,7 @@ export function Battle({ username }) {
         </aside>
       </div>
 
-      <section className="battle-feed-panel" aria-labelledby="events-heading">
-        <p className="battle-label">EVENT STREAM</p>
-        <h2 id="events-heading">Live Battle Feed</h2>
-        <div id="realtime-battle-feed" aria-live="polite">
-          {events.length > 0 ? (
-            events.map((event, index) => <p key={`${index}-${event}`}>&gt; {event}</p>)
-          ) : (
-            <p className="battle-feed-empty">Battle events will appear here.</p>
-          )}
-        </div>
-      </section>
+      <TickInspector history={tickHistory} />
     </main>
   );
 }
