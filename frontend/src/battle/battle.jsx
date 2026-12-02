@@ -68,6 +68,7 @@ export function Battle({ username }) {
   const [battleError, setBattleError] = useState('');
   const [loadingMessage, setLoadingMessage] = useState('');
   const [battleState, setBattleState] = useState(null);
+  const [battleSessionId, setBattleSessionId] = useState(0);
   const [activeEffects, setActiveEffects] = useState([]);
   const [setupCollapsed, setSetupCollapsed] = useState(false);
   const arenaRef = useRef(null);
@@ -226,6 +227,8 @@ export function Battle({ username }) {
       paused: false,
     };
     activeBattleRef.current = battle;
+    // Reopen cards for a fresh battle, including starts without Reset.
+    setBattleSessionId(id => id + 1);
     saveBattlePreferences();
     setActiveEffects([]);
     setBattleError('');
@@ -774,7 +777,7 @@ export function Battle({ username }) {
           <div className="battle-participant-list">
             {battleState ? (
               arena.tanks.map((tank) => (
-                <BattleParticipant key={tank.id} tank={tank} language={participants[tank.id - 1]?.definition.language} />
+                <BattleParticipant key={`${battleSessionId}-${tank.id}`} tank={tank} language={participants[tank.id - 1]?.definition.language} />
               ))
             ) : (
               <p className="battle-empty-state">Start a battle to view live tank state.</p>

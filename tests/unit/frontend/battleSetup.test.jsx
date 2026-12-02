@@ -298,7 +298,7 @@ describe('battle setup and results', () => {
     await startBattle();
     for (const [index, name, language] of [[1, 'Typed', 'TypeScript'], [2, 'Python', 'Python'], [3, 'Legacy', 'JavaScript']]) {
       const panel = screen.getByRole('region', { name: `Tank ${index} live state` });
-      expect(within(panel).getByRole('heading', { name })).toBeInTheDocument();
+      expect(within(panel).getByRole('heading')).toHaveTextContent(name);
       expect(within(panel).getByRole('img', { name: language })).toBeInTheDocument();
     }
   });
@@ -560,6 +560,35 @@ describe('battle setup and results', () => {
     expect(screen.getByText(/No completed ticks yet/)).toBeInTheDocument();
     await advance(500);
     expect(screen.getByRole('button', { name: 'Tick 1 actions' })).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  test('preserves collapsed tank cards through ticks and death, then expands them on new battles and resets', async () => {
+    runTick.mockImplementation(async states => ({ results: states.map(({ tankId }) => ({
+      tankId, command: { action: tankId === 1 ? 'moveLeft' : 'rotateRight' },
+    })) }));
+    render(<Battle username="Pilot" />);
+    await act(async () => {});
+    for (let i = 0; i < 3; i++) fireEvent.click(screen.getByRole('button', { name: 'Add one Firefly (Easy)' }));
+    await startBattle();
+    const firstCard = screen.getByRole('region', { name: 'Tank 1 live state' });
+    const firstToggle = within(firstCard).getByRole('button');
+    fireEvent.click(firstToggle);
+    for (let tick = 0; tick < 4; tick++) await advance(500);
+    expect(firstToggle).toHaveAttribute('aria-expanded', 'false');
+    expect(within(firstCard).getByText('Destroyed')).toBeVisible();
+    expect(within(screen.getByRole('region', { name: 'Tank 2 live state' })).getByRole('button'))
+      .toHaveAttribute('aria-expanded', 'true');
+    fireEvent.click(screen.getByRole('button', { name: 'Pause Battle' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Edit Setup' }));
+    await startBattle();
+    const restartedCard = screen.getByRole('region', { name: 'Tank 1 live state' });
+    expect(within(restartedCard).getByRole('button')).toHaveAttribute('aria-expanded', 'true');
+    fireEvent.click(within(restartedCard).getByRole('button'));
+    fireEvent.click(screen.getByRole('button', { name: 'Reset Battle' }));
+    expect(screen.queryByRole('region', { name: 'Tank 1 live state' })).not.toBeInTheDocument();
+    await startBattle();
+    expect(within(screen.getByRole('region', { name: 'Tank 1 live state' })).getByRole('button'))
+      .toHaveAttribute('aria-expanded', 'true');
   });
 
   test('clears history and aborts execution when leaving or restoring a cached page', async () => {
