@@ -1521,39 +1521,141 @@ nav a:focus-visible {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  header {
+  .site-header {
+    position: relative;
     flex-direction: column;
-    align-items: flex-start;
-    gap: 0.75rem;
+    align-items: stretch;
+    gap: 0.5rem;
+    padding: 0.75rem 1rem;
   }
 
-  .site-brand {
-    flex-wrap: wrap;
-    max-width: 100%;
+  .site-header .site-brand {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.25rem 0.75rem;
+    width: 100%;
   }
 
-  .current-user {
+  .site-header .current-user {
     max-width: 100%;
     padding-left: 0;
     border-left: 0;
+    text-align: right;
   }
 
-  nav {
+  .site-header .site-brand > a {
+    display: inline-flex;
+    align-items: center;
+    justify-self: start;
+    min-height: 2.75rem;
+  }
+
+  .site-header--authenticated .site-brand > a {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+
+  .site-header--authenticated .current-user {
+    grid-column: 1;
+    grid-row: 2;
+    overflow: hidden;
+    text-align: left;
+  }
+
+  .site-header--authenticated .current-user .scramble-text {
+    display: block;
+    width: 100%;
+  }
+
+  .site-header--authenticated .current-user .scramble-text__target,
+  .site-header--authenticated .current-user .scramble-text__animated {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .site-header .site-brand .btn {
+    grid-column: 2;
+    grid-row: 2;
+    min-height: 2.75rem;
+    padding: 0.35rem 0.65rem;
+    white-space: nowrap;
+  }
+
+  .site-header nav {
+    position: relative;
     width: 100%;
     flex-direction: column;
     align-items: flex-start;
-    gap: 0.5rem;
+    gap: 0;
   }
 
-  nav ul {
+  .site-header nav ul {
     display: grid;
     width: 100%;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.5rem;
+    gap: 0.25rem 0.5rem;
   }
 
-  nav li:last-child {
-    grid-column: 1 / -1;
+  .site-header nav a {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    border-left: 2px solid transparent;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+
+  .site-header nav a[aria-current="page"] {
+    border-left-color: var(--teal);
+    background-color: rgb(49 125 132 / 6%);
+    color: var(--blue);
+  }
+
+  .site-header nav a:hover,
+  .site-header nav a:focus-visible {
+    background-color: rgb(49 125 132 / 10%);
+    color: var(--blue);
+  }
+
+  .site-header nav a:focus-visible {
+    outline: 2px solid var(--teal);
+    outline-offset: -2px;
+  }
+
+  /* Fill the unused fourth link slot without styling status as a link. */
+  .site-header .online-user-count {
+    position: absolute;
+    bottom: 0;
+    left: calc(50% + 0.25rem);
+    max-width: calc(50% - 0.25rem);
+    min-height: 2.75rem;
+    padding: 0.2rem 0.65rem;
+    border: 0;
+  }
+
+  .site-header .online-user-count-dot {
+    flex-shrink: 0;
+  }
+
+  .site-header .online-user-count > span:last-child {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Four authenticated links use both rows; status fits beside the brand. */
+  .site-header--authenticated nav {
+    position: static;
+  }
+
+  .site-header--authenticated .online-user-count {
+    top: 1.25rem;
+    right: 1rem;
+    bottom: auto;
+    left: auto;
+    min-height: 0;
+    padding: 0.2rem 0;
   }
 
   .footer-content {

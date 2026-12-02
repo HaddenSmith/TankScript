@@ -57,12 +57,12 @@ export default function App() {
   return (
     <BrowserRouter>
       <div className="body">
-        <header>
+        <header className={`site-header${isLoggedIn ? ' site-header--authenticated' : ''}`}>
           <div className="site-brand">
             <NavLink to="/">
               <strong>TankScript</strong>
             </NavLink>
-            <span className="current-user">
+            <span className="current-user" title={`PLAYER: ${playerName}`}>
               <ScrambleText
                 key={`PLAYER: ${playerName}`}
                 text={`PLAYER: ${playerName}`}

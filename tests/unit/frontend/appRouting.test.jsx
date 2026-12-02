@@ -58,6 +58,27 @@ describe('application authentication routing', () => {
     expect(screen.queryByRole('link', { name: 'Tank Editor' })).not.toBeInTheDocument();
   });
 
+  test.each([false, true])('keeps the navigation order, current-page semantics and one status element (%s)', async authenticated => {
+    getCurrentUser.mockResolvedValue(authenticated
+      ? { ok: true, data: { username: 'Long_Username_12345678901' } }
+      : { ok: false });
+    render(<App />);
+    const navigation = within(screen.getByRole('navigation', { name: 'Main navigation' }));
+    await waitFor(() => expect(navigation.getAllByRole('link')).toHaveLength(authenticated ? 4 : 3));
+    expect(navigation.getAllByRole('link').map(link => link.textContent))
+      .toEqual(authenticated ? ['Home', 'Tank Editor', 'Battle', 'About'] : ['Home', 'Login', 'About']);
+    expect(navigation.getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
+    const status = navigation.getByText('Online connections');
+    expect(status.closest('a, button')).toBeNull();
+    expect(screen.getByTitle(authenticated ? 'PLAYER: Long_Username_12345678901' : 'PLAYER: null')).toBeVisible();
+    if (authenticated) expect(screen.getByRole('button', { name: 'Log out' })).toBeVisible();
+    fireEvent.click(navigation.getByRole('link', { name: 'About' }));
+    expect(window.location.pathname).toBe('/about');
+    expect(navigation.getByRole('link', { name: 'About' })).toHaveAttribute('aria-current', 'page');
+    expect(navigation.getByRole('link', { name: 'Home' })).not.toHaveAttribute('aria-current');
+    expect(navigation.getByText('Online connections')).toBe(status);
+  });
+
   test.each([false, true])('hides homepage actions until session restoration completes (%s)', async authenticated => {
     let restoreSession;
     getCurrentUser.mockReturnValue(new Promise(resolve => { restoreSession = resolve; }));
@@ -89,10 +110,13 @@ describe('application authentication routing', () => {
     getCurrentUser.mockResolvedValue({ ok: false });
     logout.mockResolvedValue({ ok: true });
     render(<App />);
+    const onlineStatus = within(screen.getByRole('navigation', { name: 'Main navigation' })).getByText('Online connections');
     fireEvent.click(await within(document.querySelector('.home-actions')).findByRole('link', { name: 'Log In' }));
     fireEvent.click(screen.getByRole('button', { name: 'Sign in fixture' }));
     await screen.findByRole('heading', { name: 'Editor fixture' });
     const navigation = within(screen.getByRole('navigation', { name: 'Main navigation' }));
+    expect(navigation.getByText('Online connections')).toBe(onlineStatus);
+    expect(navigation.getAllByRole('link').map(link => link.textContent)).toEqual(['Home', 'Tank Editor', 'Battle', 'About']);
     fireEvent.click(navigation.getByRole('link', { name: 'Home' }));
     let actions = within(document.querySelector('.home-actions'));
     fireEvent.click(actions.getByRole('link', { name: 'Start Battle' }));
@@ -108,6 +132,8 @@ describe('application authentication routing', () => {
     await within(document.querySelector('.home-actions')).findByRole('link', { name: 'Create Account' });
     expect(screen.queryByRole('link', { name: 'Start Battle' })).not.toBeInTheDocument();
     expect(screen.getByText('PLAYER: null')).toBeInTheDocument();
+    expect(navigation.getAllByRole('link').map(link => link.textContent)).toEqual(['Home', 'Login', 'About']);
+    expect(navigation.getByText('Online connections')).toBe(onlineStatus);
     expect(getCurrentUser).toHaveBeenCalledTimes(1);
   });
 
