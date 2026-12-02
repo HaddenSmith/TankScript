@@ -45,6 +45,11 @@ async function startBattle() {
   await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Start Battle' })));
 }
 
+function firstTankProperty(name) {
+  return within(screen.getByRole('region', { name: 'Tank 1 live state' }))
+    .getByText(name, { selector: 'dt' }).nextElementSibling;
+}
+
 describe('battle setup and results', () => {
   test.each([[false, false], [true, false], [false, true], [true, true]])(
     'keeps wall (%s) and power-up (%s) settings independent through starts and resets', async (walls, powerups) => {
@@ -105,7 +110,8 @@ describe('battle setup and results', () => {
     expect(screen.getByRole('img', { name: /Firefly.*x 0, y 5, health 3/ })).toBeInTheDocument();
     expect(screen.queryByRole('img', { name: /Heart, x/ })).toBeNull();
     await advance(500);
-    expect(screen.getByText(/Bullet speed ×2.*Lightning: 30 ticks remaining/)).toBeInTheDocument();
+    expect(firstTankProperty('lightningTicks')).toHaveTextContent(/^30$/);
+    expect(firstTankProperty('bulletSpeed')).toHaveTextContent('1 cells per tick');
     expect(screen.getByRole('img', { name: /Firefly.*lightning upgrade/ })).toBeInTheDocument();
     expect(screen.queryByRole('img', { name: /Lightning, x/ })).toBeNull();
   });
@@ -125,27 +131,28 @@ describe('battle setup and results', () => {
     fireEvent.click(screen.getByLabelText('Enable Power-Ups'));
     await startBattle();
     await advance(500);
-    expect(screen.getByText(/Lightning: 30 ticks remaining/)).toBeInTheDocument();
+    expect(firstTankProperty('lightningTicks')).toHaveTextContent(/^30$/);
     fireEvent.click(screen.getByRole('button', { name: 'Pause Battle' }));
     await advance(60000);
     expect(screen.getByText('TICK 1 / 1000')).toBeInTheDocument();
-    expect(screen.getByText(/Lightning: 30 ticks remaining/)).toBeInTheDocument();
+    expect(firstTankProperty('lightningTicks')).toHaveTextContent(/^30$/);
     fireEvent.click(screen.getByRole('button', { name: 'Resume Battle' }));
     await advance(500);
-    expect(screen.getByText(/Lightning: 29 ticks remaining/)).toBeInTheDocument();
+    expect(firstTankProperty('lightningTicks')).toHaveTextContent(/^29$/);
     fireEvent.click(screen.getByRole('button', { name: 'Reset Battle' }));
     expect(document.querySelector('.battle-tank__lightning')).toBeNull();
     await startBattle();
-    expect(screen.queryByText(/Lightning:.*remaining/)).toBeNull();
+    expect(firstTankProperty('lightningTicks')).toHaveTextContent(/^0$/);
     await advance(500);
-    expect(screen.getByText(/Lightning: 30 ticks remaining/)).toBeInTheDocument();
+    expect(firstTankProperty('lightningTicks')).toHaveTextContent(/^30$/);
     for (let tick = 0; tick < 29; tick++) await advance(500);
     expect(screen.getByText('TICK 30 / 1000')).toBeInTheDocument();
-    expect(screen.getByText(/Lightning: 1 tick remaining/)).toBeInTheDocument();
+    expect(firstTankProperty('lightningTicks')).toHaveTextContent(/^1$/);
     await advance(500);
     expect(screen.getByText('TICK 31 / 1000')).toBeInTheDocument();
     expect(document.querySelector('.battle-tank__lightning')).toBeNull();
-    expect(screen.queryByText(/Lightning:.*remaining/)).toBeNull();
+    expect(firstTankProperty('lightningTicks')).toHaveTextContent(/^0$/);
+    expect(firstTankProperty('bulletSpeed')).toHaveTextContent('0.5 cells per tick');
     expect(screen.queryByRole('img', { name: /lightning upgrade/ })).toBeNull();
   });
   test('pauses the replenishment schedule, then replenishes a missing pickup at the next interval', async () => {
@@ -289,7 +296,8 @@ describe('battle setup and results', () => {
     }
     await startBattle();
     for (const [index, name, language] of [[1, 'Typed', 'TypeScript'], [2, 'Python', 'Python'], [3, 'Legacy', 'JavaScript']]) {
-      const panel = screen.getByRole('heading', { name: `Tank #${index}: ${name}` }).parentElement;
+      const panel = screen.getByRole('region', { name: `Tank ${index} live state` });
+      expect(within(panel).getByRole('heading', { name })).toBeInTheDocument();
       expect(within(panel).getByRole('img', { name: language })).toBeInTheDocument();
     }
   });

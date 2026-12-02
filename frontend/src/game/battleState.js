@@ -25,7 +25,9 @@ export function createBattleStateSnapshot(engine, startingHealth) {
         maxHealth: tank.maxHealth,
         hasLightningPowerup: tank.hasLightningPowerup,
         lightningTicksRemaining: tank.lightningTicksRemaining,
+        bulletSpeed: tank.bulletSpeed,
         killCount: tank.killCount,
+        damageDealt: tank.damageDealt,
         color: tank.color,
       })),
       bullets: engine.arena.bullets.map((bullet) => ({

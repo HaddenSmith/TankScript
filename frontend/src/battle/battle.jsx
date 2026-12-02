@@ -9,7 +9,7 @@ import { JAVA_DEBUGGER_ENABLED, MAX_JAVA_BATTLE_TANKS } from '../game/tank-scrip
 import { DEFAULT_TANK_COLOR } from '../game/tankColors.js';
 import { TankLanguageLogo } from '../components/TankLanguageLogo.jsx';
 import { BattleArena } from './components/BattleArena';
-import { PowerupIcon } from './components/BattlePowerup';
+import { BattleParticipant } from './components/BattleParticipant.jsx';
 import {
   BATTLE_SPEED_OPTIONS,
   MAX_ARENA_SIZE,
@@ -795,51 +795,6 @@ export function Battle({ username }) {
         </div>
       </section>
     </main>
-  );
-}
-
-function BattleParticipant({ tank, language }) {
-  const isAlive = tank.health > 0;
-
-  return (
-    <section
-      className={`battle-participant ${
-        isAlive ? 'battle-participant--alive' : 'battle-participant--destroyed'
-      }`}
-      aria-label={`Tank ${tank.id} live state`}
-    >
-      <h3>Tank #{tank.id}: {tank.name ?? '—'}</h3>
-      {tank.hasLightningPowerup && (
-        <p className="battle-lightning-upgrade" title="Applies to future shots; existing bullets keep their original speed">
-          <PowerupIcon type="lightning" /> Bullet speed ×2 · Lightning: {tank.lightningTicksRemaining} {tank.lightningTicksRemaining === 1 ? 'tick' : 'ticks'} remaining
-        </p>
-      )}
-      <dl>
-        <dt>Language</dt><dd><TankLanguageLogo language={language} /></dd>
-        <dt>Color</dt>
-        <dd>
-          <span
-            className="battle-roster-swatch"
-            style={{ backgroundColor: tank.color }}
-            aria-hidden="true"
-          />
-          {' '}{tank.color}
-        </dd>
-        <dt>Health</dt><dd>{tank.health ?? '—'}</dd>
-        <dt>Kills</dt><dd>{tank.killCount ?? 0}</dd>
-        <dt>Position</dt>
-        <dd>{tank.x !== undefined && tank.y !== undefined ? `[${tank.x}, ${tank.y}]` : '—'}</dd>
-        <dt>Direction</dt><dd>{tank.rotation !== undefined ? `${tank.rotation}°` : '—'}</dd>
-        <dt>Status</dt>
-        <dd>
-          <span className={`battle-participant-status ${
-            isAlive ? 'battle-participant-status--alive' : 'battle-participant-status--destroyed'
-          }`}>
-            {isAlive ? 'Alive' : 'Destroyed'}
-          </span>
-        </dd>
-      </dl>
-    </section>
   );
 }
 

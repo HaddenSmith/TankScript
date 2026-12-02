@@ -112,10 +112,10 @@ try {
         if (!tank || !Number.isFinite(tick) || tick <= seenTick) return;
         seenTick = tick;
         const wall = document.querySelector('[aria-label^="Wall, x 2, y 1,"]');
-        const upgrade = document.querySelector('.battle-participant .battle-lightning-upgrade');
+        const remaining = [...document.querySelectorAll('.battle-participant dt')].find(node => node.textContent === 'lightningTicks').nextElementSibling;
         window.powerupObservations.push({tick, health:Number(tank.getAttribute('aria-label').match(/health ([0-9]+)/)[1]),
           upgraded:!!tank.querySelector('.battle-tank__lightning'), hearts:document.querySelectorAll('.battle-arena .battle-powerup--heart').length,
-          remaining:Number(upgrade?.textContent.match(/Lightning: ([0-9]+)/)?.[1] ?? 0),
+          remaining:Number(remaining.textContent),
           lightnings:document.querySelectorAll('.battle-arena .battle-powerup--lightning').length,
           wallHealth:wall ? Number(wall.title.match(/Wall: ([0-9]+)/)[1]) : null});
       }); window.powerupObserver.observe(document.querySelector('.battle-arena-layout'), {subtree:true,childList:true,attributes:true,characterData:true});`);
@@ -132,12 +132,12 @@ try {
     assert.equal(states.find(state => state.tick === 5).wallHealth, 10);
     assert.equal(states.find(state => state.tick === 6).wallHealth, 9); // Fast shot hits on its first moving tick.
     assert.ok(states.every(state => state.health <= 3));
-    assert.ok(await evaluate('document.querySelector(".battle-participant").textContent.includes("Bullet speed ×2")'));
+    assert.equal(await evaluate('[...document.querySelectorAll(".battle-participant dt")].find(node => node.textContent === "bulletSpeed").nextElementSibling.textContent.trim()'), '1 cells per tick');
     const pausedTick = await evaluate(tick);
-    const pausedCountdown = await evaluate('document.querySelector(".battle-lightning-upgrade").textContent');
+    const pausedCountdown = await evaluate('[...document.querySelectorAll(".battle-participant dt")].find(node => node.textContent === "lightningTicks").nextElementSibling.textContent');
     await new Promise(resolve => setTimeout(resolve, 1000));
     assert.equal(await evaluate(tick), pausedTick);
-    assert.equal(await evaluate('document.querySelector(".battle-lightning-upgrade").textContent'), pausedCountdown);
+    assert.equal(await evaluate('[...document.querySelectorAll(".battle-participant dt")].find(node => node.textContent === "lightningTicks").nextElementSibling.textContent'), pausedCountdown);
     for (const width of [1280, 390]) await screenshot(`battle-${language}`, '.battle-arena', width);
     await click('Resume Battle');
     await until('window.powerupObservations.some(state => state.tick >= 15 && state.wallHealth === null)');
@@ -156,7 +156,8 @@ try {
     const replenished = expiredStates.find(state => state.tick === 76);
     assert.equal(replenished.hearts, 1);
     assert.equal(replenished.lightnings, 1);
-    assert.equal(await evaluate('document.querySelectorAll(".battle-lightning-upgrade, .battle-tank__lightning").length'), 0);
+    assert.equal(await evaluate('document.querySelectorAll(".battle-tank__lightning").length'), 0);
+    assert.equal(await evaluate('[...document.querySelectorAll(".battle-participant dt")].find(node => node.textContent === "lightningTicks").nextElementSibling.textContent'), '0');
     report.battles.push({ collector: language, states: await evaluate('window.powerupObservations') });
     assert.equal(await evaluate('!!document.querySelector(".alert-danger")'), false);
     await click('Reset Battle');
