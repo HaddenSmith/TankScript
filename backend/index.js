@@ -394,26 +394,17 @@ function broadcastOnlineCount() {
 
 // A browser connects to TankScript.
 wss.on('connection', (socket) => {
-  console.log('WebSocket connected');
-
   socket.isAlive = true;
 
   broadcastOnlineCount();
 
   // A browser disconnects.
-  socket.on('close', () => {
-    console.log('WebSocket disconnected');
-    broadcastOnlineCount();
-  });
+  socket.on('close', () => { broadcastOnlineCount(); });
 
   // The browser responds to a heartbeat.
-  socket.on('pong', () => {
-    socket.isAlive = true;
-  });
+  socket.on('pong', () => { socket.isAlive = true; });
 
-  socket.on('error', (error) => {
-    console.error('WebSocket error:', error.message);
-  });
+  socket.on('error', (error) => { console.error('WebSocket error:', error.message); });
 });
 
 // Check every 10 seconds that clients are still connected.
