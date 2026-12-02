@@ -4,7 +4,7 @@ import { promisify } from 'node:util';
 import { afterAll, beforeAll, describe, expect, test } from '@jest/globals';
 import { startLiveService, stopLiveService } from '../helpers/liveService.cjs';
 import { createAccountDetails, getAuthCookie } from '../helpers/apiFixtures.cjs';
-import { DEFAULT_BATTLE_PREFERENCES } from '../../shared/battlePreferences.js';
+import { DEFAULT_BATTLE_PREFERENCES, maxBattleParticipants } from '../../shared/battlePreferences.js';
 
 const execFileAsync = promisify(execFile);
 const valid = changes => ({ battle: { ...DEFAULT_BATTLE_PREFERENCES, ...changes } });
@@ -45,7 +45,7 @@ describe('authenticated user preferences', () => {
     {}, [], { battle: [] }, { battle: { arenaSize: 12 } },
     valid({ arenaSize: 7 }), valid({ arenaSize: '12' }), valid({ startingHealth: 6 }),
     valid({ battleSpeed: 0.75 + 0.001 }), valid({ enableWalls: 'true' }), valid({ enablePowerups: null }),
-    valid({ lastSelectedTanks: Array(9).fill('builtin:easy') }), valid({ lastSelectedTanks: [{ code: 'shoot()' }] }),
+    valid({ lastSelectedTanks: Array(maxBattleParticipants(DEFAULT_BATTLE_PREFERENCES.arenaSize) + 1).fill('builtin:easy') }), valid({ lastSelectedTanks: [{ code: 'shoot()' }] }),
     valid({ lastSelectedTanks: ['experimental-java:1'] }), valid({ unexpected: {} }),
     JSON.parse('{"battle":{},"__proto__":{"admin":true}}'),
   ])('rejects invalid preference structures without writing (%p)', async payload => {

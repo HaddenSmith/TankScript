@@ -5,7 +5,7 @@ import { afterEach, beforeEach, expect, jest, test } from '@jest/globals';
 import { Battle } from '../../../frontend/src/battle/battle.jsx';
 import { getAllTanks, getUserPreferences, updateUserPreferences } from '../../../frontend/src/services/api.js';
 import { createTankScriptBattleRunner } from '../../../frontend/src/game/tank-script/shared/tankScriptWorkerRunner.js';
-import { DEFAULT_BATTLE_PREFERENCES } from '../../../shared/battlePreferences.js';
+import { BATTLE_SPEED_OPTIONS, DEFAULT_BATTLE_PREFERENCES } from '../../../shared/battlePreferences.js';
 
 jest.mock('../../../frontend/src/game/builtInTanks/builtInTanks.js', () => ({ builtInTanks: [
   { id: 'easy', name: 'Firefly (Easy)', difficulty: 'easy', code: 'shoot();', color: '#317d84' },
@@ -51,7 +51,7 @@ test('waits for preferences and available tanks, then restores settings, duplica
   await act(async () => loadTanks({ ok: true, data: [community] }));
   expect(screen.getByLabelText('Arena size')).toHaveValue('16');
   expect(screen.getByLabelText('Starting tank health')).toHaveValue('5');
-  expect(screen.getByLabelText('Battle Speed')).toHaveValue('1');
+  expect(screen.getByLabelText('Battle Speed')).toHaveValue(String(BATTLE_SPEED_OPTIONS.indexOf(0.25)));
   expect(screen.getByLabelText('Enable Walls')).toBeChecked();
   expect(screen.getByLabelText('Enable Power-Ups')).toBeChecked();
   expect(screen.getByLabelText('2 Firefly (Easy) selected')).toBeInTheDocument();
@@ -69,7 +69,7 @@ test('keeps legacy defaults and saves only on Start, preserving reset behavior',
   render(<Battle username="Pilot" />); await ready();
   expect(screen.getByLabelText('Arena size')).toHaveValue('12');
   expect(screen.getByLabelText('Starting tank health')).toHaveValue('3');
-  expect(screen.getByLabelText('Battle Speed')).toHaveValue('2');
+  expect(screen.getByLabelText('Battle Speed')).toHaveValue(String(BATTLE_SPEED_OPTIONS.indexOf(DEFAULT_BATTLE_PREFERENCES.battleSpeed)));
   expect(screen.getByLabelText('Enable Walls')).not.toBeChecked();
   expect(screen.getByLabelText('Enable Power-Ups')).not.toBeChecked();
   fireEvent.change(screen.getByLabelText('Arena size'), { target: { value: '14' } });

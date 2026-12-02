@@ -194,13 +194,19 @@ export function Battle({ username }) {
     if (!canStartBattle) return;
 
     stopBattle();
-    const engine = createBattleFromSelectedTanks(
-      participants.map((participant) => participant.definition),
-      arenaSize,
-      startingHealth,
-      wallsEnabled,
-      powerupsEnabled,
-    );
+    let engine;
+    try {
+      engine = createBattleFromSelectedTanks(
+        participants.map((participant) => participant.definition),
+        arenaSize,
+        startingHealth,
+        wallsEnabled,
+        powerupsEnabled,
+      );
+    } catch (error) {
+      setBattleError(error.message);
+      return;
+    }
     const battle = {
       engine,
       controller: new AbortController(),
@@ -705,30 +711,32 @@ export function Battle({ username }) {
           ref={arenaRef}
           tabIndex="-1"
         >
-          <div className="battle-arena-heading">
+          <div className="battle-arena-heading mb-3">
             <div>
               <p className="battle-label">LIVE SIMULATION</p>
               <h2 id="arena-heading">Battle Arena</h2>
             </div>
-            <div className="battle-arena-metrics">
-              <span className="battle-tick-count">
-                TICK {tickCount} / {BattleEngine.MAX_TICKS}
-              </span>
-              <span className="battle-arena-size">{arena.width} × {arena.height}</span>
+            <div className="battle-arena-tools">
+              <div className="battle-arena-metrics">
+                <span className="battle-tick-count">
+                  TICK {tickCount} / {BattleEngine.MAX_TICKS}
+                </span>
+                <span className="battle-arena-size">{arena.width} × {arena.height}</span>
+              </div>
+              {battleState && (
+                <div className="battle-control-actions">
+                  {(battlePhase === 'running' || battlePhase === 'paused') && (
+                    <button className="btn btn-outline-primary" type="button" onClick={togglePause}>
+                      {battlePhase === 'paused' ? 'Resume Battle' : 'Pause Battle'}
+                    </button>
+                  )}
+                  <button className="btn btn-outline-primary" type="button" onClick={resetBattle}>
+                    Reset Battle
+                  </button>
+                </div>
+              )}
             </div>
           </div>
-          {battleState && (
-            <div className="battle-control-actions">
-              {(battlePhase === 'running' || battlePhase === 'paused') && (
-                <button className="btn btn-outline-primary" type="button" onClick={togglePause}>
-                  {battlePhase === 'paused' ? 'Resume Battle' : 'Pause Battle'}
-                </button>
-              )}
-              <button className="btn btn-outline-primary" type="button" onClick={resetBattle}>
-                Reset Battle
-              </button>
-            </div>
-          )}
           {battleError && <p className="alert alert-danger" role="alert">{battleError}</p>}
           {result && (
             <div

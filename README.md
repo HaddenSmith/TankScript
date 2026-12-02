@@ -45,6 +45,17 @@ between the UI and backend validation. The deployment script includes this file
 in the release. No new collection, dependency or database migration is required.
 Concurrent tabs use the last completed save; settings are not synchronized live.
 
+Battle participant limits come from `maxBattleParticipants(arenaSize)` in
+`shared/battlePreferences.js`. Battle Setup, preference validation/restoration and
+battle initialization follow this policy. The runner ceiling uses the largest
+configured arena, and its batch watchdog allows one execution budget per tank
+plus messaging/cleanup overhead. Individual execution limits stay unchanged.
+The inner spawn grid must still have distinct positions, and larger rosters use
+more browser resources, especially with Python. Experimental Java keeps its
+separate four-tank restriction.
+After changing the shared policy, restart Express and start a fresh battle.
+Production pages also need a new frontend build to receive source changes.
+
 ### Official tanks
 
 The five [official tanks](frontend/src/game/builtInTanks/README.md) range from

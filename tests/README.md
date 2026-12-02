@@ -190,6 +190,19 @@ compilation groups rather than bypassing the compiler-start limit.
 
 ## Adding tests
 
+`npm run test:runner` includes `battleParticipantLimits.test.mjs`, which loads the
+real shared policy and consumers with a test-only 16-tank formula. It covers
+validation, admission, batch deadlines, duplicates and valid spawns at every
+supported arena size. `unit/frontend/battleParticipantLimits.test.jsx` checks
+selection controls, initialization and smaller-arena limits.
+
+Run `node tests/browser/participantLimits.mjs` for a real 16-tank mixed-language
+battle and 15 timed-out JavaScript tanks with one healthy peer. It builds a
+temporary policy under `coverage/participant-limits-browser/`, leaving the normal
+formula untouched. Local API fixtures use the changed shared validator; this is
+not a MongoDB persistence test. It also checks toolbar/result spacing on desktop
+and mobile. Remove that generated directory afterward.
+
 After building, `node tests/browser/battlePreferences.mjs` checks real Express,
 MongoDB and Chromium preference saving/restoration, duplicate references, deleted
 tanks, failed requests and account switching, with desktop/mobile layout checks.

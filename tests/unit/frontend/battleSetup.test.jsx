@@ -10,6 +10,7 @@ import { Arena } from '../../../frontend/src/game/engine/arena.js';
 import { Heart } from '../../../frontend/src/game/engine/heart.js';
 import { Lightning } from '../../../frontend/src/game/engine/lightning.js';
 import { TankScriptCompileError } from '../../../frontend/src/game/tank-script/shared/tankScriptRunnerProtocol.js';
+import { BATTLE_SPEED_OPTIONS } from '../../../shared/battlePreferences.js';
 
 jest.mock('../../../frontend/src/game/builtInTanks/builtInTanks.js', () => ({
   builtInTanks: [
@@ -303,7 +304,7 @@ describe('battle setup and results', () => {
     expect(screen.getByLabelText('2 Firefly (Easy) selected')).toHaveTextContent('2');
     expect(screen.getByRole('button', { name: 'Start Battle' })).toBeEnabled();
 
-    fireEvent.change(screen.getByLabelText('Battle Speed'), { target: { value: '0' } });
+    fireEvent.change(screen.getByLabelText('Battle Speed'), { target: { value: String(BATTLE_SPEED_OPTIONS.indexOf(0.125)) } });
     await startBattle();
     expect(screen.getByText(/Battle started: Tank #1 \(Firefly \(Easy\)\), Tank #2 \(Firefly \(Easy\)\)/))
       .toBeInTheDocument();
@@ -429,7 +430,7 @@ describe('battle setup and results', () => {
     await advance(500);
 
     fireEvent.click(screen.getByRole('button', { name: 'Edit Setup' }));
-    fireEvent.change(screen.getByLabelText('Battle Speed'), { target: { value: '0' } });
+    fireEvent.change(screen.getByLabelText('Battle Speed'), { target: { value: String(BATTLE_SPEED_OPTIONS.indexOf(0.125)) } });
     await advance(1000);
     expect(runTick).toHaveBeenCalledTimes(1);
 

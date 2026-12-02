@@ -57,10 +57,10 @@ export function validateUserPreferences(preferences) {
     return 'Battle preferences must contain only the supported settings.';
   }
   if (!Number.isInteger(battle.arenaSize) || battle.arenaSize < MIN_ARENA_SIZE || battle.arenaSize > MAX_ARENA_SIZE) {
-    return 'Arena size must be an integer from 8 to 20.';
+    return `Arena size must be an integer from ${MIN_ARENA_SIZE} to ${MAX_ARENA_SIZE}.`;
   }
   if (!Number.isInteger(battle.startingHealth) || battle.startingHealth < MIN_STARTING_HEALTH || battle.startingHealth > MAX_STARTING_HEALTH) {
-    return 'Starting health must be an integer from 1 to 5.';
+    return `Starting health must be an integer from ${MIN_STARTING_HEALTH} to ${MAX_STARTING_HEALTH}.`;
   }
   if (!BATTLE_SPEED_OPTIONS.includes(battle.battleSpeed)) return 'Choose a supported battle speed.';
   if (typeof battle.enableWalls !== 'boolean' || typeof battle.enablePowerups !== 'boolean') {

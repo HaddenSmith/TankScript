@@ -1,3 +1,8 @@
+import { MAX_ARENA_SIZE, maxBattleParticipants } from '../../../../../shared/battlePreferences.js';
+
+const executionMs = 100;
+const maxParticipants = maxBattleParticipants(MAX_ARENA_SIZE);
+
 export const TANK_SCRIPT_ACTIONS = Object.freeze([
   'moveUp', 'moveDown', 'moveLeft', 'moveRight', 'rotateLeft', 'rotateRight', 'shoot',
 ]);
@@ -8,12 +13,12 @@ export const TANK_SCRIPT_LIMITS = Object.freeze({
   heapBytes: 16 * 1024 * 1024,
   // Leave room for QuickJS to unwind before the Wasm stack is exhausted.
   stackBytes: 64 * 1024,
-  executionMs: 100,
+  executionMs,
   workerStartupMs: 5_000,
   workerRequestMs: 500,
-  participants: 12,
+  participants: maxParticipants,
   // A serial batch must leave time for healthy tanks after interpreter timeouts.
-  workerBatchMs: 1_500,
+  workerBatchMs: maxParticipants * executionMs + 300,
 });
 
 export const TANK_SCRIPT_PARTICIPANT_ERRORS = Object.freeze([

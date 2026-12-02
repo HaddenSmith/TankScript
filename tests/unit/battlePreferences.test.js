@@ -75,7 +75,7 @@ describe('battle preference restoration', () => {
     expect(restored.skippedTanks).toBe(2);
   });
   test('caps legacy oversized rosters and rejects invalid stored settings', () => {
-    expect(restoreBattlePreferences(valid({ arenaSize: 8, lastSelectedTanks: Array(20).fill(official.id) }), [official]).participants).toHaveLength(6);
+    expect(restoreBattlePreferences(valid({ arenaSize: 8, lastSelectedTanks: Array(20).fill(official.id) }), [official]).participants).toHaveLength(maxBattleParticipants(8));
     const invalid = restoreBattlePreferences(valid({ arenaSize: 200 }), [official]);
     expect(invalid.invalid).toBe(true);
     expect(invalid.settings).toEqual(DEFAULT_BATTLE_PREFERENCES);

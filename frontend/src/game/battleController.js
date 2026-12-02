@@ -1,5 +1,6 @@
 import { BattleEngine } from './engine/battleEngine.js';
 import { Tank } from './engine/tank.js';
+import { maxBattleParticipants } from '../../../shared/battlePreferences.js';
 
 export { MIN_ARENA_SIZE, MAX_ARENA_SIZE, BATTLE_SPEED_OPTIONS, maxBattleParticipants } from '../../../shared/battlePreferences.js';
 
@@ -28,6 +29,14 @@ export function createBattleFromSelectedTanks(
   wallsEnabled = false,
   powerupsEnabled = false,
 ) {
+  const maxParticipants = maxBattleParticipants(arenaSize);
+  if (participants.length > maxParticipants) {
+    throw new Error(`This arena supports at most ${maxParticipants} tanks.`);
+  }
+  // Spawn positions use the inner grid, leaving the outside lane clear.
+  if (participants.length > (arenaSize - 2) ** 2) {
+    throw new Error('This arena does not have enough distinct starting positions for these tanks.');
+  }
   const battleEngine = new BattleEngine(arenaSize, arenaSize, false, powerupsEnabled);
 
   participants.forEach((participant, index) => {

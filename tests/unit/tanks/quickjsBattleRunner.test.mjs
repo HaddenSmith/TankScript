@@ -4,6 +4,7 @@ import { Worker as NodeWorker } from 'node:worker_threads';
 import { createTankScriptBattleRunner, createTankScriptWorkerRunner } from '../../../frontend/src/game/tank-script/shared/tankScriptWorkerRunner.js';
 import { BattleEngine } from '../../../frontend/src/game/engine/battleEngine.js';
 import { Tank } from '../../../frontend/src/game/engine/tank.js';
+import { TANK_SCRIPT_LIMITS } from '../../../frontend/src/game/tank-script/shared/tankScriptRunnerProtocol.js';
 
 const originalWorker = globalThis.Worker;
 const activeWorkers = new Set();
@@ -184,7 +185,7 @@ test('rejects duplicate, unknown and excess participant IDs before running scrip
     { tankId: 17, source: 'shoot();' }, { tankId: 17, source: 'shoot();' },
   ]), { code: 'INVALID_BATCH' });
   await assert.rejects(createTankScriptBattleRunner(
-    Array.from({ length: 13 }, (_, tankId) => ({ tankId, source: 'shoot();' })),
+    Array.from({ length: TANK_SCRIPT_LIMITS.participants + 1 }, (_, tankId) => ({ tankId, source: 'shoot();' })),
   ), { code: 'INVALID_BATCH' });
   await withBattle([{ tankId: 17, source: 'shoot();' }, { tankId: 63, source: 'shoot();' }], async runner => {
     await assert.rejects(runner.runTick([snapshot(99)]), { code: 'INVALID_BATCH' });

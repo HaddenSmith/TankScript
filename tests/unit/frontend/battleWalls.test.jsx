@@ -7,9 +7,10 @@ import { createBattleFromSelectedTanks } from '../../../frontend/src/game/battle
 import { createBattleStateSnapshot } from '../../../frontend/src/game/battleState.js';
 import { Wall } from '../../../frontend/src/game/engine/wall.js';
 import { Bullet } from '../../../frontend/src/game/engine/bullet.js';
+import { MAX_ARENA_SIZE, maxBattleParticipants } from '../../../shared/battlePreferences.js';
 
 describe('battle wall integration', () => {
-  const participants = Array.from({ length: 12 }, (_, id) => ({ id, name: `Tank ${id}`, code: '' }));
+  const participants = Array.from({ length: maxBattleParticipants(MAX_ARENA_SIZE) }, (_, id) => ({ id, name: `Tank ${id}`, code: '' }));
 
   test('keeps walls disabled by default and when explicitly disabled', () => {
     const random = jest.spyOn(Math, 'random');
@@ -23,7 +24,7 @@ describe('battle wall integration', () => {
   });
 
   test.each([8, 12, 20])('generates default-health walls after placing tanks in a %s-cell arena', size => {
-    const engine = createBattleFromSelectedTanks(participants.slice(0, size === 8 ? 6 : 12), size, 3, true);
+    const engine = createBattleFromSelectedTanks(participants.slice(0, maxBattleParticipants(size)), size, 3, true);
     expect(engine.arena.walls.length).toBeGreaterThan(0);
     for (const wall of engine.arena.walls) {
       expect(wall.health).toBe(10);
