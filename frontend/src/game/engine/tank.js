@@ -1,7 +1,8 @@
 import { Bullet } from './bullet.js';
 import { DEFAULT_TANK_COLOR } from '../tankColors.js';
+import { LIGHTNING_DURATION_TICKS } from '../../../../shared/battlePreferences.js';
 export class Tank {
-  static LIGHTNING_DURATION_TICKS = 30;
+  static LIGHTNING_DURATION_TICKS = LIGHTNING_DURATION_TICKS;
 
   constructor(id, name, x, y, code, health = 3, color = DEFAULT_TANK_COLOR, sourceTankId = null) {
     this.id = id;

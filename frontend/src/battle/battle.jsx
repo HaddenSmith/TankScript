@@ -1,6 +1,9 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { getAllTanks, getUserPreferences, updateUserPreferences } from '../services/api';
-import { DEFAULT_BATTLE_PREFERENCES, MIN_STARTING_HEALTH, MAX_STARTING_HEALTH, isBattleTankReference } from '../../../shared/battlePreferences.js';
+import {
+  DEFAULT_BATTLE_PREFERENCES, MIN_STARTING_HEALTH, MAX_STARTING_HEALTH,
+  LIGHTNING_DURATION_TICKS, POWERUP_SPAWN_INTERVAL_TICKS, isBattleTankReference,
+} from '../../../shared/battlePreferences.js';
 import { communityTankOption, restoreBattlePreferences } from './battlePreferences.js';
 import { builtInTanks } from '../game/builtInTanks/builtInTanks';
 import { BattleEngine } from '../game/engine/battleEngine.js';
@@ -688,7 +691,7 @@ export function Battle({ username }) {
                       <label className="form-check-label" htmlFor="enable-powerups">Enable Power-Ups</label>
                     </div>
                     <p className="battle-field-help" id="enable-powerups-help">
-                      Pickups replenish every 75 ticks. Hearts restore health; lightning boosts bullet speed for 30 ticks.
+                      Pickups replenish every {POWERUP_SPAWN_INTERVAL_TICKS} ticks. Hearts restore health; lightning boosts bullet speed for {LIGHTNING_DURATION_TICKS} ticks.
                     </p>
                   </div>
                 </div>

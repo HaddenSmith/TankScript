@@ -9,6 +9,13 @@ export const MAX_BATTLE_TICKS = 1000;
 // Movement, shooting, wall damage and collecting power-ups do not reset this timer.
 export const MAX_TICKS_WITHOUT_DAMAGE = 125;
 
+// Boost newly fired bullets for this many game ticks after collection.
+// Collection on tick N boosts N+1 through N+duration; recollection resets it.
+export const LIGHTNING_DURATION_TICKS = 30;
+// Replenish missing pickup types before movement at completed-tick counts
+// 0, interval, 2 * interval, ... while power-ups are enabled.
+export const POWERUP_SPAWN_INTERVAL_TICKS = 75;
+
 export const BATTLE_SPEED_OPTIONS = Object.freeze([0.125, 0.25, 0.5, 0.75, 1]);
 export const DEFAULT_BATTLE_PREFERENCES = Object.freeze({
   arenaSize: 12,

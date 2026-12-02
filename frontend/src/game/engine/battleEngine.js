@@ -2,7 +2,7 @@ import { Arena } from './arena.js';
 import { createTankScriptStates } from '../tank-script/shared/tankScriptSnapshot.js';
 import { createTankScriptApi } from '../tank-script/shared/tankScriptApi.js';
 import { executeTankScript } from '../tank-script/javascript/tankScriptExecutor.js';
-import { MAX_BATTLE_TICKS, MAX_TICKS_WITHOUT_DAMAGE } from '../../../../shared/battlePreferences.js';
+import { MAX_BATTLE_TICKS, MAX_TICKS_WITHOUT_DAMAGE, POWERUP_SPAWN_INTERVAL_TICKS } from '../../../../shared/battlePreferences.js';
 
 export class BattleEngine {
   #lastTickEvents = [];
@@ -25,8 +25,8 @@ export class BattleEngine {
   resolveTick(requestedCommands) {
     this.#lastTickEvents = [];
 
-    // Replenish before movement at completed-tick counts 0, 75, 150, ... .
-    if (this.powerupsEnabled && !this.#battleEnded && this.#tickCount % 75 === 0) {
+    // Replenish before movement, including completed-tick count zero.
+    if (this.powerupsEnabled && !this.#battleEnded && this.#tickCount % POWERUP_SPAWN_INTERVAL_TICKS === 0) {
       this.arena.spawnPowerups();
     }
 
@@ -42,7 +42,7 @@ export class BattleEngine {
     this.#resolveBulletTankCollisions(allTankStartingPositions, allBulletStartingPositions);
     this.#resolveBulletBulletCollisions(allBulletStartingPositions);
     // Consume existing effects after this tick's actions, before granting new pickups.
-    // Collection on tick N therefore boosts exactly ticks N+1 through N+30.
+    // A pickup therefore starts its full duration on the following tick.
     for (const tank of this.arena.tanks) tank.advanceLightningTick();
     if (this.powerupsEnabled) this.#collectPowerups();
 
@@ -486,7 +486,7 @@ export class BattleEngine {
 
   #collectPowerups() {
     // Damage resolves first: pickups cannot revive a destroyed tank.
-    // Hearts restore 1 HP; lightning refreshes the next 30 ticks, without stacking.
+    // Hearts restore 1 HP; lightning refreshes its duration without stacking.
     for (const tank of this.arena.tanks) {
       if (!tank.isAlive()) continue;
       const heart = this.arena.getHeartByPosition(tank.x, tank.y);
