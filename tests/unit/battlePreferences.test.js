@@ -1,5 +1,5 @@
 import { describe, expect, test } from '@jest/globals';
-import { DEFAULT_BATTLE_PREFERENCES, BATTLE_SPEED_OPTIONS, maxBattleParticipants, validateUserPreferences } from '../../shared/battlePreferences.js';
+import { DEFAULT_BATTLE_PREFERENCES, BATTLE_SPEED_PRESETS, BATTLE_SPEED_OPTIONS, maxBattleParticipants, validateUserPreferences } from '../../shared/battlePreferences.js';
 import { communityTankOption, restoreBattlePreferences } from '../../frontend/src/battle/battlePreferences.js';
 
 const valid = updates => ({ battle: { ...DEFAULT_BATTLE_PREFERENCES, ...updates } });
@@ -20,6 +20,18 @@ describe('editor preference validation', () => {
 });
 
 describe('battle preference validation', () => {
+  test('speed names and timings share one definition while preferences remain numeric', () => {
+    for (const preset of BATTLE_SPEED_PRESETS) {
+      expect(preset.speedValue).toEqual(expect.any(Number));
+      expect(preset.speedValue).toBeGreaterThan(0);
+      expect(preset.label).toEqual(expect.any(String));
+      expect(preset.label.trim()).not.toBe('');
+      expect(validateUserPreferences(valid({ battleSpeed: preset.speedValue }))).toBeNull();
+      expect(validateUserPreferences(valid({ battleSpeed: preset.label }))).toEqual(expect.any(String));
+      expect(validateUserPreferences(valid({ battleSpeed: preset }))).toEqual(expect.any(String));
+    }
+  });
+
   test('adds Ultra Fast without changing defaults, existing speeds or participant limits', () => {
     expect(BATTLE_SPEED_OPTIONS).toEqual([0.01, 0.125, 0.25, 0.5, 0.75, 1]);
     expect(DEFAULT_BATTLE_PREFERENCES.battleSpeed).toBe(0.5);

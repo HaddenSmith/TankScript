@@ -19,10 +19,12 @@ describe('authenticated user preferences', () => {
   afterAll(stopLiveService);
 
   test.each([0.01, 0.125])('persists Ultra Fast and regular speed %s', async battleSpeed => {
-    const saved = await request(baseUrl).put('/api/auth/preferences').set('Cookie', ownerCookie)
+    const cookie = getAuthCookie(await request(baseUrl).post('/api/auth/create')
+      .send(createAccountDetails()).expect(201));
+    const saved = await request(baseUrl).put('/api/auth/preferences').set('Cookie', cookie)
       .send(valid({ battleSpeed })).expect(200);
     expect(saved.body.battle.battleSpeed).toBe(battleSpeed);
-    const restored = await request(baseUrl).get('/api/auth/preferences').set('Cookie', ownerCookie).expect(200);
+    const restored = await request(baseUrl).get('/api/auth/preferences').set('Cookie', cookie).expect(200);
     expect(restored.body.battle.battleSpeed).toBe(battleSpeed);
   });
 

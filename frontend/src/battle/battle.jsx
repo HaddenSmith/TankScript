@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { getAllTanks, getUserPreferences, updateUserPreferences } from '../services/api';
 import {
-  DEFAULT_BATTLE_PREFERENCES, MIN_STARTING_HEALTH, MAX_STARTING_HEALTH,
+  DEFAULT_BATTLE_PREFERENCES, BATTLE_SPEED_PRESETS, MIN_STARTING_HEALTH, MAX_STARTING_HEALTH,
   LIGHTNING_DURATION_TICKS, POWERUP_SPAWN_INTERVAL_TICKS, isBattleTankReference,
 } from '../../../shared/battlePreferences.js';
 import { communityTankOption, restoreBattlePreferences } from './battlePreferences.js';
@@ -159,7 +159,8 @@ export function Battle({ username }) {
   const tickIntervalLabel = tickIntervalSeconds === 1
     ? '1.0'
     : String(tickIntervalSeconds);
-  const tickSpeedDescription = `${tickIntervalSeconds === 0.01 ? 'Ultra Fast · ' : ''}${tickIntervalLabel} seconds per tick`;
+  const selectedSpeed = BATTLE_SPEED_PRESETS.find(preset => preset.speedValue === tickIntervalSeconds);
+  const tickSpeedDescription = `${selectedSpeed.label} · ${tickIntervalLabel} seconds per tick`;
   const arena = battleState?.arena ?? {
     ...EMPTY_ARENA,
     width: arenaSize,
@@ -633,8 +634,9 @@ export function Battle({ username }) {
                   <div className="battle-size-control">
                     <div className="battle-size-heading">
                       <label htmlFor="battle-speed">Battle Speed</label>
-                      <output htmlFor="battle-speed">
-                        {tickSpeedDescription}
+                      <output className="battle-speed-value" htmlFor="battle-speed">
+                        <span>{selectedSpeed.label} </span>
+                        <span>{tickIntervalLabel} seconds per tick</span>
                       </output>
                     </div>
                     <input

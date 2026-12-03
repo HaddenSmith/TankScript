@@ -91,7 +91,7 @@ try {
   const add = name => evaluate(`document.querySelector('button[aria-label=${JSON.stringify('Add one ' + name)}]').click()`);
   async function setup() {
     return evaluate(`({arenaSize:Number(document.querySelector('#arena-size').value),startingHealth:Number(document.querySelector('#starting-health').value),
-      speed:Number(document.querySelector('#battle-speed').value),walls:document.querySelector('#enable-walls').checked,powerups:document.querySelector('#enable-powerups').checked,
+      speed:${JSON.stringify(BATTLE_SPEED_OPTIONS)}[Number(document.querySelector('#battle-speed').value)],walls:document.querySelector('#enable-walls').checked,powerups:document.querySelector('#enable-powerups').checked,
       counts:[...document.querySelectorAll('.battle-tank-quantity output')].filter(node=>Number(node.textContent)>0).map(node=>node.getAttribute('aria-label'))})`);
   }
   await login(first); await openBattle();
@@ -112,7 +112,7 @@ try {
   check('Start saves settings and ordered duplicate official/community references; real JS/TS/Python battle with walls and pickups runs');
   await chrome.send('Page.reload', {}, page.target.sessionId); await ready();
   const restored = await setup();
-  assert.deepEqual(restored, { arenaSize: 16, startingHealth: 5, speed: 1, walls: true, powerups: true,
+  assert.deepEqual(restored, { arenaSize: 16, startingHealth: 5, speed: 0.25, walls: true, powerups: true,
     counts: [`2 Preference JS (${first.username}) selected`, `1 Preference Python (${first.username}) selected`, `1 Preference TS (${second.username}) selected`, '2 Firefly (Easy) selected'] });
   for (const width of [1280, 390]) {
     await chrome.send('Emulation.setDeviceMetricsOverride', { width, height: 1000, deviceScaleFactor: 1, mobile: width === 390 }, page.target.sessionId);
@@ -142,13 +142,17 @@ try {
   assert.deepEqual(await stored(first), expected);
   check('Read failure uses defaults; save failure keeps the battle running and preserves the previous database value');
   await logout(); await login(second); await openBattle();
-  assert.deepEqual(await setup(), { arenaSize: 12, startingHealth: 3, speed: 2, walls: false, powerups: false, counts: [] });
-  await range('arena-size', 8); await range('starting-health', 1); await range('battle-speed', 0);
+  assert.deepEqual(await setup(), { arenaSize: 12, startingHealth: 3, speed: 0.5, walls: false, powerups: false, counts: [] });
+  await range('arena-size', 8); await range('starting-health', 1); await range('battle-speed', BATTLE_SPEED_OPTIONS.indexOf(0.01));
   await add(`Preference TS (${second.username})`); await add(`Preference TS (${second.username})`);
   await click('Start Battle');
   await until('Number(document.querySelector(".battle-tick-count")?.textContent.match(/TICK ([0-9]+)/)?.[1])>=1');
   await click('Pause Battle');
   assert.deepEqual((await stored(second)).battle.lastSelectedTanks, Array(2).fill('saved:' + JSON.stringify([second.username, ts.id])));
+  assert.equal((await stored(second)).battle.battleSpeed, 0.01);
+  await click('Reset Battle');
+  await chrome.send('Page.reload', {}, page.target.sessionId); await ready();
+  assert.equal((await setup()).speed, 0.01);
   assert.deepEqual(await stored(first), expected);
   await logout(); await login(first); await openBattle();
   const again = await setup();

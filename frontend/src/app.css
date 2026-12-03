@@ -617,8 +617,9 @@ main {
 
 .battle-config-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
-  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  align-items: start;
+  gap: 0.75rem 1rem;
 }
 
 .battle-feature-options {
@@ -652,14 +653,14 @@ main {
 
 .battle-size-control {
   min-width: 0;
-  margin: 0.25rem 0 1rem;
+  margin: 0.25rem 0 0;
 }
 
 .battle-size-heading {
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 1rem;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.15rem;
 }
 
 .battle-size-heading label {
@@ -671,6 +672,16 @@ main {
   font-family: var(--code-font);
   font-size: 0.85rem;
   font-weight: 600;
+}
+
+.battle-speed-value {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.5rem;
+}
+
+.battle-speed-value > span {
+  white-space: nowrap;
 }
 
 .battle-size-control .form-range {

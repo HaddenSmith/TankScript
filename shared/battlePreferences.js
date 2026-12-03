@@ -16,11 +16,21 @@ export const LIGHTNING_DURATION_TICKS = 30;
 // 0, interval, 2 * interval, ... while power-ups are enabled.
 export const POWERUP_SPAWN_INTERVAL_TICKS = 75;
 
-// Requested seconds between tick starts; slow execution/rendering delays the next tick.
-export const BATTLE_SPEED_OPTIONS = Object.freeze([0.01, 0.125, 0.25, 0.5, 0.75, 1]);
+// Labels and requested seconds between tick starts.
+// Slow execution/rendering delays the next tick.
+export const BATTLE_SPEED_PRESETS = Object.freeze([
+  { speedValue: 0.01, label: 'Ultra Fast' },
+  { speedValue: 0.125, label: 'Very Fast' },
+  { speedValue: 0.25, label: 'Fast' },
+  { speedValue: 0.5, label: 'Normal' },
+  { speedValue: 0.75, label: 'Slow' },
+  { speedValue: 1, label: 'Very Slow' },
+]);
+export const BATTLE_SPEED_OPTIONS = Object.freeze(BATTLE_SPEED_PRESETS.map(preset => preset.speedValue));
 export const DEFAULT_BATTLE_PREFERENCES = Object.freeze({
   arenaSize: 12,
   startingHealth: 3,
+  // Keep the default equal to one of the speedValue entries above.
   battleSpeed: 0.5,
   enableWalls: false,
   enablePowerups: false,

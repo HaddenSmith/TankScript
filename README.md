@@ -31,6 +31,12 @@ ticks or queuing catch-up work. This is not a guarantee of 100 ticks or frames p
 second; use a slower setting on devices that struggle. See the
 [speed and participant-limit review](benchmarks/ULTRA-FAST-AND-PARTICIPANTS.md).
 
+Edit speed names and intervals in `BATTLE_SPEED_PRESETS` in
+`shared/battlePreferences.js`, using `{ speedValue, label }` entries. `speedValue`
+is seconds per tick. The numeric `BATTLE_SPEED_OPTIONS` list is derived from these
+entries, and saved preferences still store a number. The default remains configured
+separately below the presets and must match one of their speed values.
+
 The Tank Editor reopens your last selected saved tank when it is still available
 and belongs to your account. Selecting another tank or creating one remembers its
 stable ID; renaming it keeps that ID. **Start New Tank** and successful deletion

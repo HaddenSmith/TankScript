@@ -5,7 +5,7 @@ import { afterEach, beforeEach, expect, jest, test } from '@jest/globals';
 import { Battle } from '../../../frontend/src/battle/battle.jsx';
 import { getAllTanks, getUserPreferences, updateUserPreferences } from '../../../frontend/src/services/api.js';
 import { createTankScriptBattleRunner } from '../../../frontend/src/game/tank-script/shared/tankScriptWorkerRunner.js';
-import { BATTLE_SPEED_OPTIONS, DEFAULT_BATTLE_PREFERENCES } from '../../../shared/battlePreferences.js';
+import { BATTLE_SPEED_PRESETS, BATTLE_SPEED_OPTIONS, DEFAULT_BATTLE_PREFERENCES } from '../../../shared/battlePreferences.js';
 
 jest.mock('../../../frontend/src/game/builtInTanks/builtInTanks.js', () => ({ builtInTanks: [
   { id: 'easy', name: 'Firefly (Easy)', difficulty: 'easy', code: 'shoot();', color: '#317d84' },
@@ -71,7 +71,9 @@ test.each(BATTLE_SPEED_OPTIONS)('restores and persists supported speed %s withou
   }) });
   render(<Battle username="Pilot" />); await ready();
   expect(screen.getByLabelText('Battle Speed')).toHaveValue(String(BATTLE_SPEED_OPTIONS.indexOf(speed)));
-  if (speed === 0.01) expect(screen.getByLabelText('Battle Speed')).toHaveAttribute('aria-valuetext', 'Ultra Fast · 0.01 seconds per tick');
+  const preset = BATTLE_SPEED_PRESETS.find(preset => preset.speedValue === speed);
+  expect(screen.getByText(preset.label, { selector: '.battle-speed-value span' })).toBeInTheDocument();
+  expect(screen.getByLabelText('Battle Speed')).toHaveAttribute('aria-valuetext', `${preset.label} · ${speed === 1 ? '1.0' : speed} seconds per tick`);
   await start();
   expect(updateUserPreferences.mock.calls[0][0].battle.battleSpeed).toBe(speed);
   fireEvent.click(screen.getByRole('button', { name: 'Reset Battle' }));
