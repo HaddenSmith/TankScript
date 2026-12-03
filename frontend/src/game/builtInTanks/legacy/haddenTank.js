@@ -4,12 +4,21 @@ const haddenTank = {
   color: '#c94a4a',
   code: `
 const opponents = allTanks.filter((tank) => tank.id !== tankId && tank.health > 0);
-const target = opponents.reduce((closest, tank) => {
-  if (!closest) return tank;
-  const distance = Math.hypot(tank.x - tankPosition.x, tank.y - tankPosition.y);
-  const closestDistance = Math.hypot(closest.x - tankPosition.x, closest.y - tankPosition.y);
-  return distance < closestDistance ? tank : closest;
-}, null);
+
+function findTarget() {
+  let closest = null;
+  let closestDistance = Infinity;
+  for (const tank of opponents) {
+    const distance = Math.hypot(tank.x - tankPosition.x, tank.y - tankPosition.y);
+    if (distance < closestDistance) {
+      closestDistance = distance;
+      closest = tank;
+    }
+  }
+  return closest;
+}
+
+const target = findTarget();
 
 function isFacingMe(bullet, position = tankPosition) {
   if (bullet.rotation === 0) return bullet.y === position.y && bullet.x <= position.x;
@@ -43,6 +52,11 @@ function moveAction(direction) {
     if (action === 'moveDown') nextY += 1;
   }
 
+  // Original bomb-square check. Leave disabled until a bomb API exists:
+  // for (const bomb of allBombs) {
+  //   if (bomb.x === tankPosition.x && bomb.y === tankPosition.y) return null;
+  // }
+
   const occupied = allTanks.some((tank) =>
     tank.id !== tankId && tank.health > 0 && tank.x === nextX && tank.y === nextY
   );
@@ -67,14 +81,13 @@ function submitMove(direction) {
 
 function turnToward(desiredRotation) {
   const turn = (desiredRotation - tankRotation + 360) % 360;
+  if (turn === 0) return false;
   if (turn === 90) rotateLeft();
-  else if (turn === 270) rotateRight();
-  else if (turn === 180) rotateLeft();
+  else rotateRight();
+  return true;
 }
 
-if (target) {
-  const distanceToTarget = Math.hypot(target.x - tankPosition.x, target.y - tankPosition.y);
-  let dodged = false;
+function dodge() {
   for (const bullet of allBullets) {
     const isThreatening = bullet.ownerId !== tankId &&
       (bullet.x === tankPosition.x || bullet.y === tankPosition.y) &&
@@ -83,78 +96,141 @@ if (target) {
     if (!isThreatening) continue;
 
     const dodgeDirections = bullet.y === tankPosition.y
-      ? (target.y > tankPosition.y ? ['moveDown', 'moveUp'] : ['moveUp', 'moveDown'])
-      : (target.x > tankPosition.x ? ['moveRight', 'moveLeft'] : ['moveLeft', 'moveRight']);
-    dodged = submitMove(dodgeDirections[0]);
-    if (!dodged) dodged = submitMove(dodgeDirections[1]);
-    if (dodged) break;
+      ? (target && target.y > tankPosition.y ? ['moveDown', 'moveUp'] : ['moveUp', 'moveDown'])
+      : (target && target.x > tankPosition.x ? ['moveRight', 'moveLeft'] : ['moveLeft', 'moveRight']);
+    if (submitMove(dodgeDirections[0])) return true;
+    if (submitMove(dodgeDirections[1])) return true;
   }
-
-  let adjacentThreatHandled = false;
-  if (!dodged) {
-    for (const tank of opponents) {
-      let escapeDirection = null;
-      if (tank.x === tankPosition.x - 1 && tank.y === tankPosition.y && tank.rotation === 0) {
-        escapeDirection = tankPosition.x === arenaWidth - 1 ? 'moveUp' : 'moveRight';
-      } else if (tank.x === tankPosition.x + 1 && tank.y === tankPosition.y && tank.rotation === 180) {
-        escapeDirection = tankPosition.x === 0 ? 'moveLeft' : 'moveUp';
-      } else if (tank.y === tankPosition.y - 1 && tank.x === tankPosition.x && tank.rotation === 270) {
-        escapeDirection = tankPosition.y === arenaHeight - 1 ? 'moveRight' : 'moveDown';
-      } else if (tank.y === tankPosition.y + 1 && tank.x === tankPosition.x && tank.rotation === 90) {
-        escapeDirection = tankPosition.y === 0 ? 'moveLeft' : 'moveUp';
-      }
-
-      if (escapeDirection) {
-        adjacentThreatHandled = submitMove(escapeDirection);
-        if (adjacentThreatHandled) break;
-      }
-    }
-  }
-
-  if (!dodged && !adjacentThreatHandled) {
-    const dx = tankPosition.x - target.x;
-    const dy = tankPosition.y - target.y;
-    let lineUpDirection = null;
-    if (Math.abs(dx) > Math.abs(dy) && dy !== 0) {
-      lineUpDirection = target.y > tankPosition.y ? 'moveDown' : 'moveUp';
-    } else if (Math.abs(dx) <= Math.abs(dy) && dx !== 0) {
-      lineUpDirection = target.x > tankPosition.x ? 'moveRight' : 'moveLeft';
-    }
-
-    const linedUp = tankPosition.x === target.x || tankPosition.y === target.y;
-    const moveTowardDirection = linedUp
-      ? (tankPosition.x === target.x
-        ? (target.y > tankPosition.y ? 'moveDown' : 'moveUp')
-        : (target.x > tankPosition.x ? 'moveRight' : 'moveLeft'))
-      : (Math.abs(dx) > Math.abs(dy)
-        ? (target.x > tankPosition.x ? 'moveRight' : 'moveLeft')
-        : (target.y > tankPosition.y ? 'moveDown' : 'moveUp'));
-    const shouldApproach = !linedUp || distanceToTarget >= 3.5;
-
-    if (lineUpDirection && submitMove(lineUpDirection)) {
-      // Keep the original lineup decision ahead of approach, facing, and firing.
-    } else if (
-      moveTowardDirection &&
-      shouldApproach &&
-      submitMove(moveTowardDirection)
-    ) {
-      // Keep the original approach decision ahead of facing and firing.
-    } else {
-      let desiredRotation = null;
-      if (target.x !== tankPosition.x) {
-        desiredRotation = target.x > tankPosition.x ? 0 : 180;
-      } else if (target.y !== tankPosition.y) {
-        desiredRotation = target.y > tankPosition.y ? 270 : 90;
-      }
-
-      if (desiredRotation !== null && tankRotation !== desiredRotation) {
-        turnToward(desiredRotation);
-      } else if (linedUp) {
-        shoot();
-      }
-    }
-  }
+  return false;
 }
+
+function noOneTouchesMe() {
+  for (const tank of opponents) {
+    let escapeDirection = null;
+    if (tank.x === tankPosition.x - 1 && tank.y === tankPosition.y && tank.rotation === 0) {
+      escapeDirection = tankPosition.x === arenaWidth - 1 ? 'moveUp' : 'moveRight';
+    } else if (tank.x === tankPosition.x + 1 && tank.y === tankPosition.y && tank.rotation === 180) {
+      escapeDirection = tankPosition.x === 0 ? 'moveLeft' : 'moveUp';
+    } else if (tank.y === tankPosition.y - 1 && tank.x === tankPosition.x && tank.rotation === 270) {
+      escapeDirection = tankPosition.y === arenaHeight - 1 ? 'moveRight' : 'moveDown';
+    } else if (tank.y === tankPosition.y + 1 && tank.x === tankPosition.x && tank.rotation === 90) {
+      escapeDirection = tankPosition.y === 0 ? 'moveLeft' : 'moveUp';
+    }
+
+    if (escapeDirection && submitMove(escapeDirection)) return true;
+  }
+  return false;
+}
+
+/*
+Bomb behavior from NewHaddenTank, preserved for future use.
+TankScript does not currently provide allBombs or setBomb; this stays disabled.
+
+function bombs() {
+  for (const bomb of allBombs) {
+    const distance = Math.hypot(bomb.x - tankPosition.x, bomb.y - tankPosition.y);
+    if (distance <= 2.5 && tankPosition.x !== bomb.x && tankPosition.y !== bomb.y) {
+      if (bomb.x >= tankPosition.x && submitMove('moveLeft')) return true;
+      if (bomb.x <= tankPosition.x && submitMove('moveRight')) return true;
+      if (bomb.y >= tankPosition.y && submitMove('moveUp')) return true;
+      if (bomb.y <= tankPosition.y && submitMove('moveDown')) return true;
+    }
+  }
+  return false;
+}
+
+function placeBombs() {
+  if (tankHealth <= 2 || tankMaxHealth < 2) return false;
+  for (const tank of opponents) {
+    const dx = Math.abs(tank.x - tankPosition.x);
+    const dy = Math.abs(tank.y - tankPosition.y);
+    if (dx <= 1 && dy <= 1 && (dx !== 0 || dy !== 0)) {
+      setBomb();
+      return true;
+    }
+  }
+  return false;
+}
+*/
+
+function moveTowardsPosition(position) {
+  // Keep the original horizontal-first choice, with a vertical fallback if blocked.
+  if (position.x > tankPosition.x && submitMove('moveRight')) return true;
+  if (position.x < tankPosition.x && submitMove('moveLeft')) return true;
+  if (position.y > tankPosition.y && submitMove('moveDown')) return true;
+  if (position.y < tankPosition.y && submitMove('moveUp')) return true;
+  return false;
+}
+
+function hearts() {
+  // The old 1/3 and 2/4 health thresholds also cover TankScript's 5-HP option.
+  const needHeart = tankHealth < tankMaxHealth && tankHealth <= Math.floor(tankMaxHealth / 2);
+  if (!needHeart) return false;
+
+  let targetHeart = null;
+  let closestDistance = Infinity;
+  for (const pickup of allPowerups) {
+    if (pickup.type !== 'heart') continue;
+    const distance = Math.hypot(pickup.x - tankPosition.x, pickup.y - tankPosition.y);
+    if (distance < closestDistance) {
+      closestDistance = distance;
+      targetHeart = pickup;
+    }
+  }
+  return targetHeart !== null && moveTowardsPosition(targetHeart);
+}
+
+function lightning() {
+  if (tankLightningTicksRemaining > 0) return false;
+  for (const pickup of allPowerups) {
+    if (pickup.type !== 'lightning') continue;
+    const distance = Math.hypot(pickup.x - tankPosition.x, pickup.y - tankPosition.y);
+    if (distance <= 4.4 && moveTowardsPosition(pickup)) return true;
+  }
+  return false;
+}
+
+function lineUpWithTarget() {
+  const dx = tankPosition.x - target.x;
+  const dy = tankPosition.y - target.y;
+  if (Math.abs(dx) > Math.abs(dy) && dy !== 0) {
+    return submitMove(target.y > tankPosition.y ? 'moveDown' : 'moveUp');
+  }
+  if (Math.abs(dx) <= Math.abs(dy) && dx !== 0) {
+    return submitMove(target.x > tankPosition.x ? 'moveRight' : 'moveLeft');
+  }
+  return false;
+}
+
+function moveTowardsTarget() {
+  const linedUp = tankPosition.x === target.x || tankPosition.y === target.y;
+  const distance = Math.hypot(target.x - tankPosition.x, target.y - tankPosition.y);
+  if (!linedUp || distance < 3.5) return false;
+  return moveTowardsPosition(target);
+}
+
+function faceTheTank() {
+  if (target.x !== tankPosition.x) {
+    return turnToward(target.x > tankPosition.x ? 0 : 180);
+  }
+  if (target.y !== tankPosition.y) {
+    return turnToward(target.y > tankPosition.y ? 270 : 90);
+  }
+  return false;
+}
+
+// Preserve NewHaddenTank's first-action-wins priority; bombs are not in TankScript.
+if (dodge()) return;
+if (noOneTouchesMe()) return;
+// if (bombs()) return;
+if (hearts()) return;
+// if (placeBombs()) return;
+if (lightning()) return;
+if (!target) return;
+if (lineUpWithTarget()) return;
+if (moveTowardsTarget()) return;
+if (faceTheTank()) return;
+shoot();
 `,
 };
 
