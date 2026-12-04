@@ -1,5 +1,6 @@
 import { createTankScriptWorkerRunner, createTankScriptBattleRunner } from '../../frontend/src/game/tank-script/shared/tankScriptWorkerRunner.js';
 import { createBattleFromSelectedTanks } from '../../frontend/src/game/battleController.js';
+import { Wall } from '../../frontend/src/game/engine/wall.js';
 
 const output = document.querySelector('#results');
 const report = { status: 'RUNNING', checks: [] };
@@ -103,6 +104,52 @@ else:
       } finally { await runner.dispose(); }
     });
   }
+  await check('Previous completed movement results in a genuine JavaScript/TypeScript/Python battle', async () => {
+    const languages = ['javascript', 'typescript', 'python'];
+    const reasons = ['out-of-bounds', 'tank', 'wall'];
+    const selected = languages.map((language, index) => ({
+      id: String(index), name: language, language, color: '#317d84',
+      code: language === 'python' ? `
+if last_move_blocked:
+    assert last_move_blocked_reason == 'wall'
+    move_down()
+else:
+    assert last_move_blocked_reason is None
+    move_right()
+` : `
+${language === 'typescript' ? 'const reason: TankScriptMoveBlockedReason = lastMoveBlockedReason;' : 'const reason = lastMoveBlockedReason;'}
+if (lastMoveBlocked) {
+    if (reason !== ${JSON.stringify(reasons[index])}) throw Error('wrong reason');
+    moveDown();
+} else {
+    if (reason !== null) throw Error('stale reason');
+    moveRight();
+}
+`,
+    }));
+    const engine = createBattleFromSelectedTanks(selected, 8);
+    const positions = [[7, 2], [6, 2], [3, 5]];
+    engine.arena.tanks.forEach((tank, index) => { [tank.x, tank.y] = positions[index]; });
+    engine.arena.addWall(new Wall(4, 5));
+    const initial = engine.getTankScriptStates();
+    const runner = await createTankScriptBattleRunner(engine.arena.tanks.map((tank, index) => ({
+      tankId: tank.id, source: tank.code, language: languages[index],
+    })));
+    try {
+      for (let tick = 0; tick < 2; tick++) {
+        const { results } = await runner.runTick(engine.getTankScriptStates());
+        assert(results.every(result => !result.error && result.command?.action === (tick === 0 ? 'moveRight' : 'moveDown')), 'Incorrect previous-tick command');
+        engine.resolveTick(Object.fromEntries(results.map(result => [result.tankId, result.command.action])));
+        engine.arena.tanks.forEach((tank, index) => {
+          assert(tank.lastMoveBlocked === (tick === 0), 'Wrong blocked flag');
+          assert(tank.lastMoveBlockedReason === (tick === 0 ? reasons[index] : null), 'Wrong or stale blocking reason');
+          assert(tank.x === positions[index][0] && tank.y === positions[index][1] + tick, 'Movement resolution changed');
+        });
+      }
+      assert(initial.every(snapshot => snapshot.lastMoveBlocked === false && snapshot.lastMoveBlockedReason === null), 'Previous snapshots were mutated');
+    } finally { await runner.dispose(); }
+    assert(document.querySelectorAll('iframe[title="Python execution"]').length === 0, 'Mixed battle left a Python frame');
+  });
   await check('Hard watchdog, healthy participants, and restart recovery', async () => {
     const runner = await createTankScriptBattleRunner([
       { tankId: 1, language: 'python', source: 'shoot.__globals__["_sys"].settrace(None)\nwhile True:\n    pass' },

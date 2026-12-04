@@ -532,6 +532,7 @@ Simple comparison:
 - With power-ups enabled, the engine attempts to replenish each missing pickup type before movement, at completed-tick count 0 and each multiple of `POWERUP_SPAWN_INTERVAL_TICKS`. Existing pickups stay put. Full arenas skip the attempt; pausing stops the schedule. Pickups do not reset the no-damage stalemate clock.
 - Both timing constants live in `shared/battlePreferences.js`. React's descriptions and pickup tooltips use the same values as the engine; scripting snapshots expose the actual remaining duration. These settings are not stored in user preferences.
 - Read-only snapshots let every tank decide from the same pre-tick arena. A script can use the coordinates to choose a move, but there is no automatic pathfinding or pickup action. Only its first action is used.
+- `lastMoveBlocked` and `lastMoveBlockedReason` (Python: `last_move_blocked` and `last_move_blocked_reason`) report my previous completed tick, not my pending move. Reasons are `"out-of-bounds"`, `"tank"`, or `"wall"`; a successful move or non-move tick clears them to false and `null`/`None`. New battles and static Debugger scenarios start cleared.
 - The static Debugger sends placed walls and pickups to Generate Command. Reading them does not advance the scenario or simulate collection.
 - Java remains paused and development-only; its older snapshot does not expose this new arena information.
 

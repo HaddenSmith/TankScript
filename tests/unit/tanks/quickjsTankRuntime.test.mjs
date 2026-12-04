@@ -16,6 +16,9 @@ import expertTank from '../../../frontend/src/game/builtInTanks/expertTank.js';
 import overkillTank from '../../../frontend/src/game/builtInTanks/overkillTank.js';
 import { compileTypeScript } from '../../../frontend/src/game/tank-script/typescript/typeScriptCompiler.js';
 import { loadTypeScriptLibraries } from '../../helpers/typeScriptLibraries.cjs';
+import { BattleEngine } from '../../../frontend/src/game/engine/battleEngine.js';
+import { Tank } from '../../../frontend/src/game/engine/tank.js';
+import { Wall } from '../../../frontend/src/game/engine/wall.js';
 
 const officialTanks = [easyTank, mediumTank, hardTank, expertTank, overkillTank];
 const allTanks = officialTanks.map((tank, index) => ({
@@ -50,6 +53,64 @@ async function withRuntime(source, callback) {
 }
 
 const snapshotJSON = serializeTankSnapshot(makeSnapshot());
+
+for (const language of ['javascript', 'typescript']) {
+  test(language + ' reads the previous completed move from real engine snapshots', async () => {
+    const source = `
+      ${language === 'typescript' ? 'const blocked: boolean = lastMoveBlocked; const reason: TankScriptMoveBlockedReason = lastMoveBlockedReason;' : 'const blocked = lastMoveBlocked; const reason = lastMoveBlockedReason;'}
+      if (blocked) {
+        if (reason !== 'out-of-bounds' && reason !== 'tank' && reason !== 'wall') throw Error('reason');
+        moveUp();
+      } else {
+        if (reason !== null) throw Error('stale reason');
+        moveRight();
+      }
+      shoot();
+    `;
+    let javascript = source;
+    if (language === 'typescript') {
+      const { definitions, libraries } = loadTypeScriptLibraries();
+      const compiled = compileTypeScript(source, definitions, libraries);
+      assert.deepEqual(compiled.diagnostics, []);
+      javascript = compiled.javascript;
+    }
+    for (const reason of ['out-of-bounds', 'tank', 'wall']) {
+      const engine = new BattleEngine(8, 8);
+      const tank = new Tank(1, 'Player', reason === 'out-of-bounds' ? 7 : 1, 2, '');
+      engine.addTank(tank);
+      engine.addTank(new Tank(2, 'Other', reason === 'tank' ? 2 : 6, reason === 'tank' ? 2 : 6, ''));
+      if (reason === 'wall') engine.arena.addWall(new Wall(2, 2));
+      await withRuntime(javascript, runtime => {
+        const before = engine.getTankScriptStates()[0];
+        engine.resolveTick({ 1: runtime.runTick(serializeTankSnapshot(before)) });
+        assert.equal(tank.lastMoveBlockedReason, reason);
+        engine.resolveTick({ 1: runtime.runTick(serializeTankSnapshot(engine.getTankScriptStates()[0])) });
+        assert.equal(tank.y, 1);
+        assert.equal(tank.lastMoveBlocked, false);
+        assert.equal(tank.lastMoveBlockedReason, null);
+        assert.equal(before.lastMoveBlocked, false);
+        assert.equal(engine.arena.bullets.length, 0);
+      });
+    }
+  });
+}
+
+test('movement history defaults for old snapshots and guest assignments cannot change later snapshots', async () => {
+  await withRuntime(`
+    if (lastMoveBlocked && lastMoveBlockedReason === 'wall') moveUp();
+    else if (lastMoveBlocked === false && lastMoveBlockedReason === null) shoot();
+    lastMoveBlocked = false;
+    lastMoveBlockedReason = 'tank';
+  `, runtime => {
+    const blocked = { ...makeSnapshot(), lastMoveBlocked: true, lastMoveBlockedReason: 'wall' };
+    for (let attempt = 0; attempt < 2; attempt++) assert.equal(runtime.runTick(serializeTankSnapshot(blocked)), 'moveUp');
+    assert.equal(blocked.lastMoveBlockedReason, 'wall');
+    assert.equal(runtime.runTick(snapshotJSON), 'shoot');
+  });
+  await withRuntime('const lastMoveBlocked = 42; const lastMoveBlockedReason = "old local"; if (lastMoveBlocked && lastMoveBlockedReason) shoot();', runtime => {
+    assert.equal(runtime.runTick(snapshotJSON), 'shoot');
+  });
+});
 
 test('runs the actual JavaScript starter', async () => {
   await withRuntime(starterJavaScriptCode, runtime => {

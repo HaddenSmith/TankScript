@@ -7,6 +7,17 @@ const { definitions, libraries } = loadTypeScriptLibraries();
 const compile = (source) => compileTypeScript(source, definitions, libraries);
 
 describe('standalone TypeScript tank compiler', () => {
+  test('types previous movement results and preserves older local names', () => {
+    expect(compile(`
+      const blocked: boolean = lastMoveBlocked;
+      const reason: TankScriptMoveBlockedReason = lastMoveBlockedReason;
+      if (blocked && (reason === 'out-of-bounds' || reason === 'tank' || reason === 'wall')) moveUp();
+      else if (reason === null) moveRight();
+    `).diagnostics).toEqual([]);
+    expect(compile('const lastMoveBlocked = 1; const lastMoveBlockedReason = "old local"; if (lastMoveBlocked && lastMoveBlockedReason) shoot();').diagnostics).toEqual([]);
+    expect(compile('const reason: TankScriptMoveBlockedReason = "out of bounds";').diagnostics[0]).toMatchObject({ line: 1 });
+  });
+
   test('types the new arena and ability API and permits older locals to shadow added names', () => {
     expect(compile(`
       const pickup: TankScriptPowerup | undefined = allPowerups.find(p => p.type === 'heart');
@@ -19,7 +30,7 @@ describe('standalone TypeScript tank compiler', () => {
     expect(old.javascript).not.toContain('export');
   });
 
-  test.each(['allWalls[0].health = 0;', 'allPowerups[0].x = 4;', 'allPowerups.push({type:"heart",x:1,y:2});', 'allTanks[0].bulletSpeed = 2;', 'allBullets[0].speed = 2;', 'tankLightningTicksRemaining = 90;'])(
+  test.each(['allWalls[0].health = 0;', 'allPowerups[0].x = 4;', 'allPowerups.push({type:"heart",x:1,y:2});', 'allTanks[0].bulletSpeed = 2;', 'allBullets[0].speed = 2;', 'tankLightningTicksRemaining = 90;', 'lastMoveBlocked = false;', 'lastMoveBlockedReason = null;'])(
     'reports source-line diagnostics for writes to the new read-only API: %s', source => {
       expect(compile(source).diagnostics[0]).toMatchObject({ line: 1, column: expect.any(Number) });
     },

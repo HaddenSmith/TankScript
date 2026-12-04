@@ -25,6 +25,9 @@ export class BattleEngine {
   resolveTick(requestedCommands) {
     this.#lastTickEvents = [];
 
+    // Commands already read the previous tick's status; start a fresh result now.
+    this.arena.tanks.forEach((tank) => { tank.lastMovedBlocked(false); });
+
     // Replenish before movement, including completed-tick count zero.
     if (this.powerupsEnabled && !this.#battleEnded && this.#tickCount % POWERUP_SPAWN_INTERVAL_TICKS === 0) {
       this.arena.spawnPowerups();
@@ -146,6 +149,7 @@ export class BattleEngine {
       if (this.arena.isTankOutOfBounds(destination)) {
         blockList.add(moveIntent.tankId);
         tank.takeDamage();
+        tank.lastMovedBlocked(true, "out-of-bounds");
         this.#lastProgressTick = this.#tickCount + 1;
 
         if (!tank.isAlive()) {
@@ -160,6 +164,7 @@ export class BattleEngine {
       // Destructible walls block movement without damaging the tank.
       if (this.arena.isPositionOccupiedByWall(destination.x, destination.y)) {
         blockList.add(moveIntent.tankId);
+        tank.lastMovedBlocked(true, "wall");
       }
 
       moveIntents.push(moveIntent);
@@ -194,7 +199,9 @@ export class BattleEngine {
 
           // If the occupying tank is NOT moving away,
           // block this movement.
-          if (!tankIsMoving) blockList.add(intent1.tankId);
+          if (!tankIsMoving) {
+            blockList.add(intent1.tankId);
+          }
         }
       });
     }
@@ -225,6 +232,9 @@ export class BattleEngine {
 
     // Remove all blocked movement commands.
     for (const blockedId of blockList) {
+      const tank = this.arena.getTankById(blockedId);
+      // Keep the direct boundary/wall cause when a tank is also in a blocked group.
+      if (!tank.lastMoveBlocked) tank.lastMovedBlocked(true, 'tank');
       delete commands[blockedId];
     }
 

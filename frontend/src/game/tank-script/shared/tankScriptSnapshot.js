@@ -1,6 +1,7 @@
 // These bindings use an outer scope in JavaScript, allowing older local names to shadow them.
 export const TANK_SCRIPT_WORLD_STATE_NAMES = Object.freeze([
   'allWalls', 'allPowerups', 'tankMaxHealth', 'tankBulletSpeed', 'tankLightningTicksRemaining',
+  'lastMoveBlocked', 'lastMoveBlockedReason',
 ]);
 
 // Shared by battles and the static Debugger. Only plain, immutable data leaves the arena.
@@ -34,6 +35,8 @@ export function createTankScriptStates(arena, tanks) {
       tankMaxHealth: ownTank.maxHealth,
       tankBulletSpeed: ownTank.bulletSpeed,
       tankLightningTicksRemaining: ownTank.lightningTicksRemaining,
+      lastMoveBlocked: tank.lastMoveBlocked ?? false,
+      lastMoveBlockedReason: tank.lastMoveBlockedReason ?? null,
       allTanks, allBullets, allWalls, allPowerups,
       arenaWidth: arena.width, arenaHeight: arena.height,
     });

@@ -86,6 +86,8 @@ def _create_tank_runner(source, execution_ms):
             "tank_max_health": snapshot["tankMaxHealth"],
             "tank_bullet_speed": snapshot["tankBulletSpeed"],
             "tank_lightning_ticks_remaining": snapshot["tankLightningTicksRemaining"],
+            "last_move_blocked": snapshot["lastMoveBlocked"],
+            "last_move_blocked_reason": snapshot["lastMoveBlockedReason"],
             "all_tanks": tuple(Tank(
                 tank["id"], tank["name"], tank["x"], tank["y"], tank["rotation"], tank["health"],
                 tank["maxHealth"], tank["bulletSpeed"], tank["lightningTicksRemaining"]

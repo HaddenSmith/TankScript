@@ -7,6 +7,8 @@ import { Heart } from '../../../frontend/src/game/engine/heart.js';
 import { Lightning } from '../../../frontend/src/game/engine/lightning.js';
 import { serializeTankSnapshot } from '../../../frontend/src/game/tank-script/shared/tankScriptRunnerProtocol.js';
 import { createDebuggerTankState, createDefaultDebuggerScenario } from '../../../frontend/src/tank-editor/debugger/scenario.js';
+import { createTankScriptApi } from '../../../frontend/src/game/tank-script/shared/tankScriptApi.js';
+import { executeTankScript } from '../../../frontend/src/game/tank-script/javascript/tankScriptExecutor.js';
 
 function scenario() {
   const engine = new BattleEngine(8, 8, false, true);
@@ -25,6 +27,49 @@ function scenario() {
 }
 
 describe('shared arena scripting snapshots', () => {
+  test.each(['out-of-bounds', 'tank', 'wall'])('copies %s movement history without exposing mutable tank state', reason => {
+    const { engine, tank } = scenario();
+    tank.lastMovedBlocked(true, reason);
+    const [blocked, other] = engine.getTankScriptStates();
+    expect(blocked).toMatchObject({ lastMoveBlocked: true, lastMoveBlockedReason: reason });
+    expect(other).toMatchObject({ lastMoveBlocked: false, lastMoveBlockedReason: null });
+    expect(JSON.parse(serializeTankSnapshot(blocked))).toEqual(blocked);
+    expect(() => { blocked.lastMoveBlocked = false; }).toThrow(TypeError);
+    expect(() => { blocked.lastMoveBlockedReason = null; }).toThrow(TypeError);
+    expect(tank.lastMoveBlockedReason).toBe(reason);
+    tank.lastMovedBlocked(false);
+    expect(blocked.lastMoveBlockedReason).toBe(reason);
+    expect(engine.getTankScriptStates()[0]).toMatchObject({ lastMoveBlocked: false, lastMoveBlockedReason: null });
+  });
+
+  test('static Debugger commands do not predict or simulate blocked movement', () => {
+    const scene = createDefaultDebuggerScenario();
+    const player = scene.allTanks.find(tank => tank.id === scene.tankId);
+    scene.walls.push({ id: 1, x: player.x + 1, y: player.y, health: 10, maxHealth: 10 });
+    const before = JSON.stringify(scene);
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const state = createDebuggerTankState(scene);
+      expect(state).toMatchObject({ lastMoveBlocked: false, lastMoveBlockedReason: null });
+      const api = createTankScriptApi();
+      executeTankScript('if (!lastMoveBlocked && lastMoveBlockedReason === null) moveRight();', api, state);
+      expect(api.getSubmittedCommand()).toEqual({ action: 'moveRight' });
+    }
+    expect(JSON.stringify(scene)).toBe(before);
+  });
+
+  test.each([
+    { lastMoveBlocked: null }, { lastMoveBlocked: 'false' },
+    { lastMoveBlocked: true, lastMoveBlockedReason: null },
+    { lastMoveBlocked: true, lastMoveBlockedReason: 'out of bounds' },
+    { lastMoveBlocked: true, lastMoveBlockedReason: 'other' },
+    { lastMoveBlocked: false, lastMoveBlockedReason: 'wall' },
+    { lastMoveBlockedReason: '' },
+  ])('rejects inconsistent movement history at the worker boundary: %j', invalid => {
+    const { engine } = scenario();
+    expect(() => serializeTankSnapshot({ ...engine.getTankScriptStates()[0], ...invalid }))
+      .toThrow(expect.objectContaining({ code: 'INVALID_SNAPSHOT' }));
+  });
+
   test('publishes living walls, pickups, tank abilities and captured bullet speeds as frozen plain data', () => {
     const { engine } = scenario();
     const [state, other] = engine.getTankScriptStates();
@@ -104,7 +149,8 @@ describe('shared arena scripting snapshots', () => {
       allTanks: [{ id: 1, name: 'Legacy', x: 1, y: 2, health: 2, rotation: 0, code: 'private' }],
       allBullets: [{ id: 1, ownerId: 1, x: 1.5, y: 2, rotation: 0 }], arenaWidth: 8, arenaHeight: 8 };
     const normalized = JSON.parse(serializeTankSnapshot(old));
-    expect(normalized).toMatchObject({ allWalls: [], allPowerups: [], tankMaxHealth: 2, tankBulletSpeed: 0.5, tankLightningTicksRemaining: 0 });
+    expect(normalized).toMatchObject({ allWalls: [], allPowerups: [], tankMaxHealth: 2, tankBulletSpeed: 0.5, tankLightningTicksRemaining: 0,
+      lastMoveBlocked: false, lastMoveBlockedReason: null });
     expect(normalized.allTanks[0]).not.toHaveProperty('code');
     expect(normalized.allBullets[0].speed).toBe(0.5);
     for (const invalid of [

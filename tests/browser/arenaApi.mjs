@@ -77,11 +77,19 @@ try {
     await evaluate('editorApi.getEditors().find(e => e.getDomNode()?.isConnected).trigger("keyboard", "editor.action.triggerSuggest", {})');
     await until(`document.querySelector('.suggest-widget.visible')?.textContent.includes(${JSON.stringify(id === 'python' ? 'all_walls' : 'allWalls')})`);
     await key('Escape', 'Escape', 27);
+    await code(id === 'python' ? 'last_move_blo' : 'lastMo');
+    await evaluate('editorApi.getEditors().find(e => e.getDomNode()?.isConnected).trigger("keyboard", "editor.action.triggerSuggest", {})');
+    for (const name of id === 'python' ? ['last_move_blocked', 'last_move_blocked_reason'] : ['lastMoveBlocked', 'lastMoveBlockedReason']) {
+      await until(`document.querySelector('.suggest-widget.visible')?.textContent.includes(${JSON.stringify(name)})`);
+    }
+    await key('Escape', 'Escape', 27);
     await code(id === 'python' ? 'all_walls[0].' : 'allWalls[0].');
     await evaluate('editorApi.getEditors().find(e => e.getDomNode()?.isConnected).trigger("keyboard", "editor.action.triggerSuggest", {})');
     await until(`document.querySelector('.suggest-widget.visible')?.textContent.includes(${JSON.stringify(id === 'python' ? 'max_health' : 'maxHealth')})`);
     await key('Escape', 'Escape', 27);
     if (id === 'typescript') {
+      await code('lastMoveBlocked = true;\nlastMoveBlockedReason = "wall";');
+      await until('[1, 2].every(line => editorApi.getModelMarkers({}).some(marker => marker.startLineNumber === line && /constant/.test(marker.message)))');
       await code('allWalls[0].health = 0;');
       await until('editorApi.getModelMarkers({}).some(marker => marker.startLineNumber === 1 && /read-only/.test(marker.message))');
       await click('Debugger');
@@ -95,13 +103,15 @@ try {
     for (const [object, x] of [['Heart', 3], ['Lightning', 4], ['Wall', 5]]) {
       await click(object); await labelClick(`Grid square x ${x}, y 2`);
     }
-    const source = id === 'python' ? `assert tank_health == tank_max_health == 3
+    const source = id === 'python' ? `assert last_move_blocked is False and last_move_blocked_reason is None
+assert tank_health == tank_max_health == 3
 assert tank_bullet_speed == 0.5 and tank_lightning_ticks_remaining == 0
 assert len(all_walls) == 1 and (all_walls[0].x, all_walls[0].y, all_walls[0].health, all_walls[0].max_health) == (5, 2, 10, 10)
 assert [(p.type, p.x, p.y) for p in all_powerups] == [('heart', 3, 2), ('lightning', 4, 2)]
 assert isinstance(all_walls, tuple) and isinstance(all_powerups, tuple)
 shoot()
 move_right()` : `${id === 'typescript' ? 'const wall: Readonly<TankScriptWall> = allWalls[0];' : 'const wall = allWalls[0];'}
+if (lastMoveBlocked !== false || lastMoveBlockedReason !== null) throw Error('movement history');
 if (tankHealth !== 3 || tankMaxHealth !== 3 || tankBulletSpeed !== 0.5 || tankLightningTicksRemaining !== 0) throw Error('status');
 if (allWalls.length !== 1 || wall.x !== 5 || wall.y !== 2 || wall.health !== 10 || wall.maxHealth !== 10) throw Error('walls');
 if (allPowerups.length !== 2 || allPowerups[0].type !== 'heart' || allPowerups[1].type !== 'lightning') throw Error('pickups');
@@ -112,7 +122,14 @@ shoot(); moveRight();`;
     assert.equal(await evaluate('document.querySelectorAll(".debugger-powerup-target").length'), 2);
     assert.equal(await evaluate('document.querySelectorAll(".debugger-wall-target").length'), 1);
     assert.ok(await evaluate('!!document.querySelector(\'button[aria-label*="Your tank, Your Tank, x 1, y 1"]\')'));
-    check(`${name}: API completions, static Debugger information, repeated commands, first-action rule and responsive reference`);
+    await click('Wall'); await labelClick('Grid square x 2, y 1');
+    await code(id === 'python'
+      ? 'assert last_move_blocked is False and last_move_blocked_reason is None\nmove_right()'
+      : 'if (lastMoveBlocked !== false || lastMoveBlockedReason !== null) throw Error("static movement history"); moveRight();');
+    for (let attempt = 0; attempt < 2; attempt++) assert.match(await generate(), /"action": "moveRight"/);
+    assert.equal(await evaluate('document.querySelectorAll(".debugger-wall-target").length'), 2);
+    assert.ok(await evaluate('!!document.querySelector(\'button[aria-label*="Your tank, Your Tank, x 1, y 1"]\')'));
+    check(`${name}: movement-history and arena completions, static Debugger information, repeated commands, first-action rule and responsive reference`);
   }
   await click('Reset Scenario');
   await until('document.querySelectorAll(\'iframe[title="Python execution"]\').length === 0');

@@ -176,6 +176,7 @@ describe('power-up-free regressions and scripting boundaries', () => {
     expect(Object.keys(state).sort()).toEqual([
       'allBullets', 'allTanks', 'arenaHeight', 'arenaWidth', 'tankHealth', 'tankId', 'tankPosition', 'tankRotation',
       'allWalls', 'allPowerups', 'tankMaxHealth', 'tankBulletSpeed', 'tankLightningTicksRemaining',
+      'lastMoveBlocked', 'lastMoveBlockedReason',
     ].sort());
     expect(Object.keys(state.allTanks[0]).sort()).toEqual(['health', 'id', 'name', 'rotation', 'x', 'y', 'maxHealth', 'bulletSpeed', 'lightningTicksRemaining'].sort());
     expect(Object.keys(state.allBullets[0]).sort()).toEqual(['id', 'ownerId', 'rotation', 'x', 'y', 'speed'].sort());

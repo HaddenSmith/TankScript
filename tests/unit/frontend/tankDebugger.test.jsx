@@ -1038,6 +1038,8 @@ describe('TankScript debugger', () => {
       tankMaxHealth: 3,
       tankBulletSpeed: 0.5,
       tankLightningTicksRemaining: 0,
+      lastMoveBlocked: false,
+      lastMoveBlockedReason: null,
       allTanks: [
         { id: 0, name: 'Your Tank', x: 1, y: 1, rotation: 0, health: 3, maxHealth: 3, bulletSpeed: 0.5, lightningTicksRemaining: 0 },
         { id: 1, name: 'Dummy Tank', x: 6, y: 6, rotation: 180, health: 3, maxHealth: 3, bulletSpeed: 0.5, lightningTicksRemaining: 0 },

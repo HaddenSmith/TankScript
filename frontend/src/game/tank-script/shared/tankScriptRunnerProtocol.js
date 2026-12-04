@@ -162,6 +162,18 @@ export function serializeTankSnapshot(state) {
     tankBulletSpeed: ownTank?.bulletSpeed ?? 0.5,
     tankLightningTicksRemaining: ownTank?.lightningTicksRemaining ?? 0,
   }));
+  const lastMoveBlocked = state.lastMoveBlocked === undefined ? false : state.lastMoveBlocked;
+  const lastMoveBlockedReason = state.lastMoveBlockedReason === undefined ? null : state.lastMoveBlockedReason;
+  if (typeof lastMoveBlocked !== 'boolean') throw new TankScriptRunnerError('INVALID_SNAPSHOT');
+  if (lastMoveBlocked) {
+    if (!['out-of-bounds', 'tank', 'wall'].includes(lastMoveBlockedReason)) {
+      throw new TankScriptRunnerError('INVALID_SNAPSHOT');
+    }
+  } else if (lastMoveBlockedReason !== null) {
+    throw new TankScriptRunnerError('INVALID_SNAPSHOT');
+  }
+  snapshot.lastMoveBlocked = lastMoveBlocked;
+  snapshot.lastMoveBlockedReason = lastMoveBlockedReason;
   const serialized = JSON.stringify(snapshot);
   if (serialized.length > TANK_SCRIPT_LIMITS.snapshotLength) {
     throw new TankScriptRunnerError('INVALID_SNAPSHOT');

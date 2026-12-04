@@ -5,6 +5,9 @@ import { after, before, test } from 'node:test';
 import { loadPyodide } from 'pyodide';
 import starterPythonCode from '../../../frontend/src/tank-editor/editor/starter-code/starterPythonCode.js';
 import { TANK_SCRIPT_ACTIONS, serializeTankSnapshot } from '../../../frontend/src/game/tank-script/shared/tankScriptRunnerProtocol.js';
+import { BattleEngine } from '../../../frontend/src/game/engine/battleEngine.js';
+import { Tank } from '../../../frontend/src/game/engine/tank.js';
+import { Wall } from '../../../frontend/src/game/engine/wall.js';
 
 let createRunner;
 before(async () => {
@@ -36,6 +39,56 @@ async function withRunner(source, run) {
 
 test('runs the actual Python starter', async () => {
   await withRunner(starterPythonCode, tick => assert.deepEqual(tick(), { action: 'shoot' }));
+});
+
+test('Python responds to previous completed movement results from real engine snapshots', async () => {
+  for (const reason of ['out-of-bounds', 'tank', 'wall']) {
+    const engine = new BattleEngine(8, 8);
+    const tank = new Tank(1, 'Player', reason === 'out-of-bounds' ? 7 : 1, 2, '');
+    engine.addTank(tank);
+    engine.addTank(new Tank(2, 'Other', reason === 'tank' ? 2 : 6, reason === 'tank' ? 2 : 6, ''));
+    if (reason === 'wall') engine.arena.addWall(new Wall(2, 2));
+    await withRunner(`
+assert isinstance(last_move_blocked, bool)
+if last_move_blocked:
+    assert last_move_blocked_reason in ('out-of-bounds', 'tank', 'wall')
+    move_up()
+else:
+    assert last_move_blocked_reason is None
+    move_right()
+shoot()
+`, tick => {
+      const before = engine.getTankScriptStates()[0];
+      const first = tick(before);
+      assert.deepEqual(first, { action: 'moveRight' });
+      engine.resolveTick({ 1: first.action });
+      assert.equal(tank.lastMoveBlockedReason, reason);
+      const next = tick(engine.getTankScriptStates()[0]);
+      assert.deepEqual(next, { action: 'moveUp' });
+      engine.resolveTick({ 1: next.action });
+      assert.equal(tank.y, 1);
+      assert.equal(tank.lastMoveBlocked, false);
+      assert.equal(tank.lastMoveBlockedReason, null);
+      assert.equal(before.lastMoveBlocked, false);
+      assert.equal(engine.arena.bullets.length, 0);
+    });
+  }
+});
+
+test('Python movement globals are refreshed after guest rebinding and old snapshots default to False/None', async () => {
+  await withRunner(`
+if last_move_blocked and last_move_blocked_reason == 'wall':
+    move_up()
+elif last_move_blocked is False and last_move_blocked_reason is None:
+    shoot()
+last_move_blocked = False
+last_move_blocked_reason = 'tank'
+`, tick => {
+    const blocked = { ...state, lastMoveBlocked: true, lastMoveBlockedReason: 'wall' };
+    for (let attempt = 0; attempt < 2; attempt++) assert.deepEqual(tick(blocked), { action: 'moveUp' });
+    assert.equal(blocked.lastMoveBlockedReason, 'wall');
+    assert.deepEqual(tick(), { action: 'shoot' });
+  });
 });
 
 for (const action of TANK_SCRIPT_ACTIONS) {

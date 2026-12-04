@@ -18,6 +18,8 @@ export class Tank {
     this.killCount = 0;
     this.damageDealt = 0;
     this.lightningTicksRemaining = 0;
+    this.lastMoveBlocked = false;
+    this.lastMoveBlockedReason = null;
   }
 
   moveUp() { this.y--; }
@@ -70,4 +72,9 @@ export class Tank {
   lightningPowerup(status) { this.lightningTicksRemaining = (status && this.isAlive() ? Tank.LIGHTNING_DURATION_TICKS : 0); }
 
   advanceLightningTick() { if (this.lightningTicksRemaining > 0) this.lightningTicksRemaining--; }
+
+  lastMovedBlocked(blocked, reason = null) {
+    this.lastMoveBlocked = blocked;
+    this.lastMoveBlockedReason = blocked ? reason : null;
+  }
 }

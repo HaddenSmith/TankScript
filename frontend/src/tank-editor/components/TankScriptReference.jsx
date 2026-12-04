@@ -5,6 +5,9 @@ export function TankScriptReference({ language = 'javascript' }) {
   const pickupExample = language === 'python'
     ? 'heart = next((p for p in all_powerups if p.type == "heart"), None)\nblocked = any(w.x == tank_position.x + 1 and w.y == tank_position.y for w in all_walls)\nif heart and tank_health < tank_max_health and heart.x > tank_position.x and not blocked:\n    move_right()'
     : `${language === 'typescript' ? 'const heart: TankScriptPowerup | undefined' : 'const heart'} = allPowerups.find(p => p.type === 'heart');\nconst blocked = allWalls.some(w => w.x === tankPosition.x + 1 && w.y === tankPosition.y);\nif (heart && tankHealth < tankMaxHealth && heart.x > tankPosition.x && !blocked) moveRight();`;
+  const blockedMoveExample = language === 'python'
+    ? 'if last_move_blocked and last_move_blocked_reason == "wall":\n    move_up()\nelse:\n    move_right()'
+    : "if (lastMoveBlocked && lastMoveBlockedReason === 'wall') {\n    moveUp();\n} else {\n    moveRight();\n}";
   const apiName = name => {
     if (language === 'python') return pythonApiName(name);
     if (language === 'java') {
@@ -38,7 +41,7 @@ export function TankScriptReference({ language = 'javascript' }) {
       )}
       {language === 'java' && (
         <p>Experimental Java retains the older snapshot API. Wall, pickup, maximum-health,
-          bullet-speed and Lightning-duration information is currently available only in JavaScript, TypeScript and Python.</p>
+          bullet-speed, Lightning-duration and blocked-movement information is currently available only in JavaScript, TypeScript and Python.</p>
       )}
       <div className="tank-reference-content">
         <section aria-labelledby="tick-model-heading">
@@ -79,6 +82,11 @@ export function TankScriptReference({ language = 'javascript' }) {
                 <dd>Speed of your next shot: 0.5 cells per tick normally, or 1 while Lightning is active.</dd></div>
               <div><dt><code>{apiName('tankLightningTicksRemaining')}</code></dt>
                 <dd>Boosted game ticks remaining, or 0 when inactive.</dd></div>
+              <div><dt><code>{apiName('lastMoveBlocked')}</code></dt>
+                <dd>Whether your movement command was blocked on the previous completed tick.</dd></div>
+              <div><dt><code>{apiName('lastMoveBlockedReason')}</code></dt>
+                <dd><code>"out-of-bounds"</code>, <code>"tank"</code>, or <code>"wall"</code> when blocked;
+                  otherwise <code>{language === 'python' ? 'None' : 'null'}</code>.</dd></div>
             </>}
           </dl>
           {language !== 'java' && <p className="tank-reference-note">Lightning collected on tick N boosts ticks N+1 through N+{LIGHTNING_DURATION_TICKS}.
@@ -115,6 +123,17 @@ export function TankScriptReference({ language = 'javascript' }) {
             <div><dt><code>{apiName('arenaHeight')}</code></dt><dd>Current arena height in grid cells.</dd></div>
           </dl>
         </section>
+        {language !== 'java' && (
+          <section aria-labelledby="blocked-movement-heading">
+            <h3 id="blocked-movement-heading">Reacting to blocked movement</h3>
+            <p>These values describe the previous completed tick, not the action you are choosing now.
+              They start as false and {language === 'python' ? 'None' : 'null'}.
+              Successful movement, shooting, rotating or taking no action clears them after that tick.</p>
+            <pre className="tank-reference-example"><code>{blockedMoveExample}</code></pre>
+            <p>The static Debugger has no previous tick, so its default is false and {language === 'python' ? 'None' : 'null'}.
+              Generate Command does not predict whether the requested move would be blocked.</p>
+          </section>
+        )}
         {language !== 'java' && (
           <section className="tank-reference-strategy" aria-labelledby="arena-strategy-heading">
             <h3 id="arena-strategy-heading">Using arena information</h3>

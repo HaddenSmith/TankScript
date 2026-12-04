@@ -161,6 +161,14 @@ The seven existing actions and first-action-wins rule are unchanged.
 | `tankMaxHealth` | `tank_max_health` | Starting maximum health; a heart restores 1 HP up to this cap. |
 | `tankBulletSpeed` | `tank_bullet_speed` | Speed of the next shot: 0.5 cells per tick normally, 1 with Lightning. |
 | `tankLightningTicksRemaining` | `tank_lightning_ticks_remaining` | Remaining boosted ticks, or 0 when inactive. |
+| `lastMoveBlocked` | `last_move_blocked` | Whether your movement command was blocked on the previous completed tick. |
+| `lastMoveBlockedReason` | `last_move_blocked_reason` | `"out-of-bounds"`, `"tank"`, or `"wall"` when blocked; otherwise `null` (`None` in Python). |
+
+Movement history starts as `false` and `null`/`None` in each new battle. It describes your own tank's
+previous completed tick, not the pending action. Successful movement, shooting, rotating or taking
+no action clears it after that tick. For example, JavaScript/TypeScript can use
+`if (lastMoveBlocked) rotateRight();`; Python can use `if last_move_blocked: rotate_right()`.
+The static Debugger always starts with no blocked movement; Generate Command does not predict collisions.
 
 Tank records also include `maxHealth`, `bulletSpeed`, and `lightningTicksRemaining` (snake_case in Python).
 Bullet records include their own `speed`, captured when fired. Lightning collected on tick N boosts

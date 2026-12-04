@@ -30,7 +30,7 @@ const createGuestRunner = `(source => {
   return snapshotJSON => {
     const state = freezeSnapshot(parse(snapshotJSON));
     const runPlayerCode = bindWorldState(
-      state.allWalls, state.allPowerups, state.tankMaxHealth, state.tankBulletSpeed, state.tankLightningTicksRemaining,
+      ${TANK_SCRIPT_WORLD_STATE_NAMES.map(name => 'state.' + name).join(', ')},
     );
     let action;
     const submit = nextAction => {

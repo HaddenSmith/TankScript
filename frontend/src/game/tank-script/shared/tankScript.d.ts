@@ -5,6 +5,15 @@ interface TankScriptPosition {
   readonly y: number;
 }
 
+/** Why your move was blocked on the previous completed tick; null otherwise. */
+type TankScriptMoveBlockedReason = 'out-of-bounds' | 'tank' | 'wall' | null;
+
+/** Whether your movement command was blocked on the previous completed tick. Initially false. */
+declare const lastMoveBlocked: boolean;
+
+/** Previous movement's blocking reason. Null initially, after successful movement, or after a non-move tick. */
+declare const lastMoveBlockedReason: TankScriptMoveBlockedReason;
+
 interface TankScriptArenaTank extends TankScriptPosition {
   /** Unique identifier for this tank. */
   readonly id: string | number;
