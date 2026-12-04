@@ -18,13 +18,14 @@ export const POWERUP_SPAWN_INTERVAL_TICKS = 75;
 
 // Labels and requested seconds between tick starts.
 // Slow execution/rendering delays the next tick.
+// Slider order: slower on the left, faster on the right.
 export const BATTLE_SPEED_PRESETS = Object.freeze([
-  { speedValue: 0.01, label: 'Ultra Fast' },
-  { speedValue: 0.125, label: 'Very Fast' },
-  { speedValue: 0.25, label: 'Fast' },
-  { speedValue: 0.5, label: 'Normal' },
-  { speedValue: 0.75, label: 'Slow' },
   { speedValue: 1, label: 'Very Slow' },
+  { speedValue: 0.75, label: 'Slow' },
+  { speedValue: 0.5, label: 'Normal' },
+  { speedValue: 0.25, label: 'Fast' },
+  { speedValue: 0.125, label: 'Very Fast' },
+  { speedValue: 0.01, label: 'Ultra Fast' },
 ]);
 export const BATTLE_SPEED_OPTIONS = Object.freeze(BATTLE_SPEED_PRESETS.map(preset => preset.speedValue));
 export const DEFAULT_BATTLE_PREFERENCES = Object.freeze({

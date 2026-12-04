@@ -653,7 +653,7 @@ export function Battle({ username }) {
                       aria-describedby="battle-speed-help"
                     />
                     <p className="battle-field-help" id="battle-speed-help">
-                      Lower intervals advance the battle faster. Execution and rendering can take longer than the selected interval.
+                      Execution and rendering can take longer than the selected interval.
                     </p>
                   </div>
                 </div>

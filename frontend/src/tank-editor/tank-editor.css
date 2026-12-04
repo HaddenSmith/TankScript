@@ -438,17 +438,24 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: start;
-  gap: 1.25rem;
+  gap: 0.85rem;
 }
 
 .tank-reference-state,
-.tank-reference-strategy {
+.tank-reference-examples {
   grid-column: 1 / -1;
+}
+
+.tank-reference-state-groups {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 1rem;
 }
 
 .tank-reference-content section {
   min-width: 0;
-  padding: 1rem;
+  padding: 0.85rem;
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background-color: #eaf0f1;
@@ -471,22 +478,44 @@
 .tank-command-reference dl {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.85rem 1.5rem;
+  gap: 0.5rem 0.75rem;
   margin: 0;
 }
 
 .tank-command-reference dl > div {
   min-width: 0;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  font-size: 0.82rem;
+  line-height: 1.5;
 }
 
 .tank-command-reference h4 {
-  margin: 1.25rem 0 0.75rem;
+  margin: 1rem 0 0.6rem;
   font-size: 1rem;
   color: var(--blue);
 }
 
 .tank-reference-note {
-  margin: 1rem 0 0;
+  margin: 0.65rem 0 0;
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
+.tank-reference-state-groups > div {
+  min-width: 0;
+}
+
+.tank-reference-state-groups > div > h4:first-child {
+  margin-top: 0.35rem;
+}
+
+.tank-reference-state dl {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
 }
 
 .tank-command-reference dt {
@@ -509,13 +538,66 @@
 }
 
 .tank-reference-example {
-  padding: 1rem;
+  margin: 0.6rem 0;
+  padding: 0.75rem;
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--surface);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+  font-size: 0.78rem;
+  line-height: 1.6;
 }
+
+.tank-reference-example:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 2px;
+}
+
+.tank-reference-content .tank-reference-examples {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.tank-reference-example-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 25rem), 1fr));
+  align-items: start;
+  gap: 0.85rem;
+}
+
+.tank-reference-example-grid h4 {
+  margin: 0 0 0.6rem;
+}
+
+.tank-reference-example-grid p {
+  margin: 0 0 0.6rem;
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.tank-reference-example-grid p:last-child {
+  margin-bottom: 0;
+}
+
+.tank-reference-snapshot {
+  margin: 0.85rem 0 0;
+}
+
+.tank-reference-snapshot figcaption {
+  color: var(--blue);
+  font-size: 0.75rem;
+}
+
+.tank-reference-snapshot code {
+  color: var(--navy);
+}
+
+.tank-reference-snapshot .code-token--api { color: var(--teal); }
+.tank-reference-snapshot .code-token--keyword { color: #73509a; }
+.tank-reference-snapshot .code-token--number { color: #406b35; }
+.tank-reference-snapshot .code-token--string { color: #895b21; }
 
 .tank-code-editor {
   overflow: hidden;
@@ -981,6 +1063,10 @@
   }
 
   .tank-reference-content {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tank-reference-state-groups {
     grid-template-columns: minmax(0, 1fr);
   }
 

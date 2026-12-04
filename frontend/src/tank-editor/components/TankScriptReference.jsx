@@ -8,6 +8,7 @@ export function TankScriptReference({ language = 'javascript' }) {
   const blockedMoveExample = language === 'python'
     ? 'if last_move_blocked and last_move_blocked_reason == "wall":\n    move_up()\nelse:\n    move_right()'
     : "if (lastMoveBlocked && lastMoveBlockedReason === 'wall') {\n    moveUp();\n} else {\n    moveRight();\n}";
+  const snapshotQuote = language === 'python' ? '"' : '';
   const apiName = name => {
     if (language === 'python') return pythonApiName(name);
     if (language === 'java') {
@@ -69,79 +70,105 @@ export function TankScriptReference({ language = 'javascript' }) {
 
         <section className="tank-reference-state" aria-labelledby="state-heading">
           <h3 id="state-heading">Read-only state</h3>
-          <h4>Tank state</h4>
-          <dl>
-            <div><dt><code>{apiName('tankId')}</code></dt><dd>Your tank's unique identifier.</dd></div>
-            <div><dt><code>{apiName('tankPosition')}</code></dt><dd>Your tank's <code>x</code> and <code>y</code> position.</dd></div>
-            <div><dt><code>{apiName('tankRotation')}</code></dt><dd>Your tank's current direction.</dd></div>
-            <div><dt><code>{apiName('tankHealth')}</code></dt><dd>Your tank's current health.</dd></div>
-            {language !== 'java' && <>
-              <div><dt><code>{apiName('tankMaxHealth')}</code></dt>
-                <dd>Your tank's starting maximum health. Hearts restore 1 HP up to this cap.</dd></div>
-              <div><dt><code>{apiName('tankBulletSpeed')}</code></dt>
-                <dd>Speed of your next shot: 0.5 cells per tick normally, or 1 while Lightning is active.</dd></div>
-              <div><dt><code>{apiName('tankLightningTicksRemaining')}</code></dt>
-                <dd>Boosted game ticks remaining, or 0 when inactive.</dd></div>
-              <div><dt><code>{apiName('lastMoveBlocked')}</code></dt>
-                <dd>Whether your movement command was blocked on the previous completed tick.</dd></div>
-              <div><dt><code>{apiName('lastMoveBlockedReason')}</code></dt>
-                <dd><code>"out-of-bounds"</code>, <code>"tank"</code>, or <code>"wall"</code> when blocked;
-                  otherwise <code>{language === 'python' ? 'None' : 'null'}</code>.</dd></div>
-            </>}
-          </dl>
-          {language !== 'java' && <p className="tank-reference-note">Lightning collected on tick N boosts ticks N+1 through N+{LIGHTNING_DURATION_TICKS}.
-            Recollection resets to {LIGHTNING_DURATION_TICKS}; pausing consumes no ticks. Existing bullets keep their fired speed.</p>}
+          <div className="tank-reference-state-groups">
+            <div>
+              <h4>Tank state</h4>
+              <dl>
+                <div><dt><code>{apiName('tankId')}</code></dt><dd>Your tank's unique identifier.</dd></div>
+                <div><dt><code>{apiName('tankPosition')}</code></dt><dd>Your tank's <code>x</code> and <code>y</code> position.</dd></div>
+                <div><dt><code>{apiName('tankRotation')}</code></dt><dd>Your tank's current direction.</dd></div>
+                <div><dt><code>{apiName('tankHealth')}</code></dt><dd>Your tank's current health.</dd></div>
+                {language !== 'java' && <>
+                  <div><dt><code>{apiName('tankMaxHealth')}</code></dt>
+                    <dd>Your tank's starting maximum health. Hearts restore 1 HP up to this cap.</dd></div>
+                  <div><dt><code>{apiName('tankBulletSpeed')}</code></dt>
+                    <dd>Speed of your next shot: 0.5 cells per tick normally, or 1 while Lightning is active.</dd></div>
+                  <div><dt><code>{apiName('tankLightningTicksRemaining')}</code></dt>
+                    <dd>Boosted game ticks remaining, or 0 when inactive.
+                      <p className="tank-reference-note">Lightning collected on tick N boosts shots on N+1 through N+{LIGHTNING_DURATION_TICKS}.
+                        Recollection resets the duration; pausing uses no ticks. Existing bullets keep their firing speed.</p>
+                    </dd></div>
+                  <div><dt><code>{apiName('lastMoveBlocked')}</code></dt>
+                    <dd>Whether your movement command was blocked on the previous completed tick.</dd></div>
+                  <div><dt><code>{apiName('lastMoveBlockedReason')}</code></dt>
+                    <dd><code>"out-of-bounds"</code>, <code>"tank"</code>, or <code>"wall"</code> when blocked;
+                      otherwise <code>{language === 'python' ? 'None' : 'null'}</code>.</dd></div>
+                </>}
+              </dl>
+            </div>
+            <div>
+              <h4>Arena objects</h4>
+              <dl>
+                <div><dt><code>{apiName('allTanks')}</code></dt><dd>
+                  All arena tanks, each with <code>id</code>, <code>name</code>, <code>x</code>,
+                  <code>y</code>, <code>rotation</code>, and <code>health</code>.
+                  {language !== 'java' && <> Also <code>{apiName('maxHealth')}</code>, <code>{apiName('bulletSpeed')}</code>,
+                    and <code>{apiName('lightningTicksRemaining')}</code>.</>}
+                </dd></div>
+                <div><dt><code>{apiName('allBullets')}</code></dt><dd>
+                  Read-only bullet snapshots with <code>id</code>, <code>{apiName('ownerId')}</code>,
+                  <code>x</code>, <code>y</code>, and <code>rotation</code>.
+                  {language !== 'java' && <> Each bullet's <code>speed</code> is captured when fired.</>}
+                </dd></div>
+                {language !== 'java' && <>
+                  <div><dt><code>{apiName('allWalls')}</code></dt>
+                    <dd>Living walls with <code>x</code>, <code>y</code>, <code>health</code>, and <code>{apiName('maxHealth')}</code>.
+                      Destroyed walls are excluded. Enable Walls in Battle Setup adds random walls.</dd></div>
+                  <div><dt><code>{apiName('allPowerups')}</code></dt>
+                    <dd>Uncollected pickups with <code>type</code> (<code>"heart"</code> or <code>"lightning"</code>), <code>x</code>, and <code>y</code>.
+                      <p className="tank-reference-note">Enable Power-Ups in Battle Setup to add pickups.
+                        Missing hearts and lightning are replenished every {POWERUP_SPAWN_INTERVAL_TICKS} game ticks where space allows, starting at completed-tick count 0.
+                        Existing pickups stay in place; at most one of each is spawned automatically.</p>
+                    </dd></div>
+                </>}
+              </dl>
 
-          <h4>Arena objects</h4>
-          <dl>
-            <div><dt><code>{apiName('allTanks')}</code></dt><dd>
-              All arena tanks, each with <code>id</code>, <code>name</code>, <code>x</code>,
-              <code>y</code>, <code>rotation</code>, and <code>health</code>.
-              {language !== 'java' && <> Also <code>{apiName('maxHealth')}</code>, <code>{apiName('bulletSpeed')}</code>,
-                and <code>{apiName('lightningTicksRemaining')}</code>.</>}
-            </dd></div>
-            <div><dt><code>{apiName('allBullets')}</code></dt><dd>
-              Read-only bullet snapshots with <code>id</code>, <code>{apiName('ownerId')}</code>,
-              <code>x</code>, <code>y</code>, and <code>rotation</code>.
-              {language !== 'java' && <> Each bullet's <code>speed</code> is captured when fired.</>}
-            </dd></div>
-            {language !== 'java' && <>
-              <div><dt><code>{apiName('allWalls')}</code></dt>
-                <dd>Living walls with <code>x</code>, <code>y</code>, <code>health</code>, and <code>{apiName('maxHealth')}</code>.
-                  Destroyed walls are excluded.</dd></div>
-              <div><dt><code>{apiName('allPowerups')}</code></dt>
-                <dd>Uncollected pickups with <code>type</code> (<code>"heart"</code> or <code>"lightning"</code>), <code>x</code>, and <code>y</code>.</dd></div>
-            </>}
-          </dl>
-          {language !== 'java' && <p className="tank-reference-note">Enable Walls and Enable Power-Ups in Battle Setup control which objects appear in a battle.
-            Missing hearts and lightning are replenished every {POWERUP_SPAWN_INTERVAL_TICKS} game ticks where space allows, starting at completed-tick count 0.
-            Existing pickups stay in place; at most one of each is spawned automatically.</p>}
-
-          <h4>Arena dimensions</h4>
-          <dl>
-            <div><dt><code>{apiName('arenaWidth')}</code></dt><dd>Current arena width in grid cells.</dd></div>
-            <div><dt><code>{apiName('arenaHeight')}</code></dt><dd>Current arena height in grid cells.</dd></div>
-          </dl>
+              <h4>Arena dimensions</h4>
+              <dl>
+                <div><dt><code>{apiName('arenaWidth')}</code></dt><dd>Current arena width in grid cells.</dd></div>
+                <div><dt><code>{apiName('arenaHeight')}</code></dt><dd>Current arena height in grid cells.</dd></div>
+              </dl>
+              {language !== 'java' && (
+                <figure className="tank-reference-snapshot">
+                  <figcaption>{language === 'python' ? 'Python' : language === 'typescript' ? 'TypeScript' : 'JavaScript'} snapshot · illustrative, not live</figcaption>
+                  <pre className="tank-reference-example" tabIndex="0" aria-label="Illustrative API snapshot"><code>
+                    {'{\n  '}<span className="code-token--api">{snapshotQuote}{apiName('tankPosition')}{snapshotQuote}</span>
+                    {': { '}{snapshotQuote}x{snapshotQuote}{': '}<span className="code-token--number">4</span>
+                    {', '}{snapshotQuote}y{snapshotQuote}{': '}<span className="code-token--number">7</span>{' },\n  '}
+                    <span className="code-token--api">{snapshotQuote}{apiName('tankHealth')}{snapshotQuote}</span>
+                    {': '}<span className="code-token--number">3</span>{',\n  '}
+                    <span className="code-token--api">{snapshotQuote}{apiName('lastMoveBlocked')}{snapshotQuote}</span>
+                    {': '}<span className="code-token--keyword">{language === 'python' ? 'True' : 'true'}</span>{',\n  '}
+                    <span className="code-token--api">{snapshotQuote}{apiName('lastMoveBlockedReason')}{snapshotQuote}</span>
+                    {': '}<span className="code-token--string">"wall"</span>{'\n}'}
+                  </code></pre>
+                </figure>
+              )}
+            </div>
+          </div>
         </section>
         {language !== 'java' && (
-          <section aria-labelledby="blocked-movement-heading">
-            <h3 id="blocked-movement-heading">Reacting to blocked movement</h3>
-            <p>These values describe the previous completed tick, not the action you are choosing now.
-              They start as false and {language === 'python' ? 'None' : 'null'}.
-              Successful movement, shooting, rotating or taking no action clears them after that tick.</p>
-            <pre className="tank-reference-example"><code>{blockedMoveExample}</code></pre>
-            <p>The static Debugger has no previous tick, so its default is false and {language === 'python' ? 'None' : 'null'}.
-              Generate Command does not predict whether the requested move would be blocked.</p>
-          </section>
-        )}
-        {language !== 'java' && (
-          <section className="tank-reference-strategy" aria-labelledby="arena-strategy-heading">
-            <h3 id="arena-strategy-heading">Using arena information</h3>
-            <p>Snapshots describe the arena before simultaneous actions resolve. Choose routes yourself;
-              this example takes one step toward a heart if the next square has no living wall.</p>
-            <pre className="tank-reference-example"><code>{pickupExample}</code></pre>
-            <p>The Debugger supplies its placed objects using the same API. Generate Command remains static:
-              it does not move objects, collect pickups, deal damage, or consume Lightning ticks.</p>
+          <section className="tank-reference-examples" aria-labelledby="examples-heading">
+            <h3 id="examples-heading">Examples</h3>
+            <div className="tank-reference-example-grid">
+              <section aria-labelledby="blocked-movement-heading">
+                <h4 id="blocked-movement-heading">Reacting to blocked movement</h4>
+                <p>These values describe the previous completed tick, not the action you are choosing now.
+                  They start as false and {language === 'python' ? 'None' : 'null'}.
+                  Successful movement, shooting, rotating or taking no action clears them after that tick.</p>
+                <pre className="tank-reference-example" tabIndex="0" aria-label="Blocked movement example"><code>{blockedMoveExample}</code></pre>
+                <p>The static Debugger has no previous tick, so its default is false and {language === 'python' ? 'None' : 'null'}.
+                  Generate Command does not predict whether the requested move would be blocked.</p>
+              </section>
+              <section className="tank-reference-strategy" aria-labelledby="arena-strategy-heading">
+                <h4 id="arena-strategy-heading">Using arena information</h4>
+                <p>Snapshots describe the arena before simultaneous actions resolve. Choose routes yourself;
+                  this example takes one step toward a heart if the next square has no living wall.</p>
+                <pre className="tank-reference-example" tabIndex="0" aria-label="Arena information example"><code>{pickupExample}</code></pre>
+                <p>The Debugger supplies its placed objects using the same API. Generate Command remains static:
+                  it does not move objects, collect pickups, deal damage, or consume Lightning ticks.</p>
+              </section>
+            </div>
           </section>
         )}
       </div>

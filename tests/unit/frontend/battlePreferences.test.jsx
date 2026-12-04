@@ -36,6 +36,24 @@ function addTwo() {
   fireEvent.click(screen.getByRole('button', { name: 'Add one Firefly (Easy)' }));
 }
 
+test('steps from slower to faster through exactly the six named presets', async () => {
+  render(<Battle username="Pilot" />); await ready();
+  const slider = screen.getByRole('slider', { name: 'Battle Speed' });
+  expect(slider).toHaveValue('2');
+  expect(slider).toHaveAttribute('min', '0');
+  expect(slider).toHaveAttribute('max', '5');
+  expect(slider).toHaveAttribute('step', '1');
+  expect(slider).toHaveAttribute('aria-valuetext', 'Normal · 0.5 seconds per tick');
+  BATTLE_SPEED_PRESETS.forEach((preset, index) => {
+    fireEvent.change(slider, { target: { value: String(index) } });
+    expect(slider).toHaveValue(String(index));
+    expect(slider).toHaveAttribute('aria-valuetext', `${preset.label} · ${preset.speedValue === 1 ? '1.0' : preset.speedValue} seconds per tick`);
+    expect(screen.getByText(preset.label, { selector: '.battle-speed-value span' })).toBeInTheDocument();
+    if (index > 0) expect(preset.speedValue).toBeLessThan(BATTLE_SPEED_PRESETS[index - 1].speedValue);
+  });
+  expect(updateUserPreferences).not.toHaveBeenCalled();
+});
+
 test('waits for preferences and available tanks, then restores settings, duplicates and source-qualified identities', async () => {
   let loadTanks, loadPreferences;
   getAllTanks.mockReturnValue(new Promise(resolve => { loadTanks = resolve; }));

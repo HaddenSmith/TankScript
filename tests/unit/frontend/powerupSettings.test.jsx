@@ -104,7 +104,8 @@ describe('shared power-up timing', () => {
     </>);
     const state = screen.getByRole('region', { name: 'Read-only state' });
     expect(state).toHaveTextContent('N+1 through N+4');
-    expect(state).toHaveTextContent('Recollection resets to 4');
+    expect(state).toHaveTextContent('Recollection resets the duration; pausing uses no ticks');
+    expect(state).toHaveTextContent('Existing bullets keep their firing speed');
     expect(state).toHaveTextContent('replenished every 6 game ticks');
     expect(screen.getByRole('img', { name: 'Lightning, x 2, y 3' }))
       .toHaveAttribute('title', expect.stringContaining('next 4 game ticks'));
