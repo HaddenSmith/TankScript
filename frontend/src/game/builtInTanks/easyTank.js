@@ -3,11 +3,13 @@ export default {
   name: 'Firefly (Easy)',
   color: '#317d84',
   difficulty: 'easy',
-  description: 'A predictable scout: simple pursuit, a scanning turret, and no bullet avoidance.',
+  description: 'A predictable beginner scout that pauses pursuit while its single shot is in flight.',
   code: `
 const opponents = allTanks.filter(tank => tank.id !== tankId && tank.health > 0);
 const target = opponents[0];
 if (!target) return;
+// Watching its own shot costs time: Firefly neither dodges nor chases while it flies.
+if (allBullets.some(bullet => bullet.ownerId === tankId)) { rotateLeft(); return; }
 const walls = typeof allWalls === 'undefined' ? [] : allWalls.filter(wall => wall.health > 0);
 const moves = [
   { x: 0, y: -1, act: moveUp }, { x: 1, y: 0, act: moveRight },
@@ -23,10 +25,14 @@ const legal = moves.filter(move => {
 
 const dx = target.x - tankPosition.x;
 const dy = target.y - tankPosition.y;
+// A blind step can escape a traffic jam, but does not plan a better route.
+if (lastMoveBlocked && legal.length) {
+  legal[Math.floor(Math.random() * legal.length)].act();
+  return;
+}
 if (dx === 0 || dy === 0) {
   const aim = dy === 0 ? (dx > 0 ? 0 : 180) : (dy < 0 ? 90 : 270);
-  // A simple single-shot turret scans while its previous bullet is in flight.
-  if (tankRotation === aim && !allBullets.some(bullet => bullet.ownerId === tankId)) shoot();
+  if (tankRotation === aim) shoot();
   else rotateLeft();
 } else {
   // Work on one axis at a time. The turret does not need to face movement.

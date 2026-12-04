@@ -5,7 +5,7 @@ export default {
   name: 'Sidewinder (Hard)',
   color: '#d97927',
   difficulty: 'hard',
-  description: 'A mobile duelist that routes around cover, dodges streams, and collects nearby upgrades.',
+  description: 'A mobile duelist with route planning, two-tick dodges, and deliberate pickup use.',
   code: geometryCode + `
 const target = bestTarget(me);
 let route = null;
@@ -19,11 +19,14 @@ if (walls.length || pickups.length) {
   route = pickup ? { goal: pickup, pickup, breach: null, distances: routeDistances(pickup) } : combatRoute(target, false, paths);
 }
 const aim = aimAt(me, target);
+const traffic = lastMoveBlocked && lastMoveBlockedReason === 'tank';
 const currentRisk = bulletPathDanger(me, me, 1) * 1000 + bulletDanger(me, 2) * 25;
 const choices = moves.map(move => {
   const position = { x: me.x + move.x, y: me.y + move.y, rotation: me.rotation };
   const risk = bulletPathDanger(me, position, 1) * 1000 + bulletDanger(position, 2) * 25;
-  return { move, position, risk, score: positionValue(position, target, false) - risk + (route ? routeValue(position, route) * 3 : 0) };
+  const contested = opponents.some(enemy => distance(enemy, position) === 1);
+  return { move, position, risk, score: positionValue(position, target, false) - risk + (route ? routeValue(position, route) * 3 : 0) -
+    (traffic && contested ? 12 : 0) + (lastMoveBlockedReason === 'out-of-bounds' ? exits(position) : 0) };
 }).filter(choice => free(choice.position)).sort((a, b) => b.score - a.score);
 
 if (choices.length && currentRisk > choices[0].risk + 2) {
@@ -42,7 +45,8 @@ if (choices.length && currentRisk > choices[0].risk + 2) {
     else shoot();
   } else if (aim === me.rotation) shoot();
   else turnTo(aim);
-} else if (canSuppress(target) && Math.random() < 0.4 && currentRisk < 10) {
+} else if (canSuppress(target) && Math.random() < 0.2 && currentRisk < 10) {
+  // Occasionally cover a likely approach; higher tiers weigh the opponent's replies.
   shoot();
 } else if (choices.length) {
   // Occasional flanking breaks deterministic traffic jams.

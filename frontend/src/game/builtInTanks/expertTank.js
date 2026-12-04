@@ -7,7 +7,9 @@ export default {
   difficulty: 'expert',
   description: 'A survival tactician that weighs cover, escape routes, enemy guns, and healing.',
   code: geometryCode + `
-const target = bestTarget(me);
+// Prefer an accessible elimination over repeatedly spreading damage across enemies.
+const target = opponents.reduce((best, enemy) => targetCost(me, enemy) + enemy.health * 0.65 <
+  targetCost(me, best) + best.health * 0.65 ? enemy : best);
 let route = null;
 if (walls.length || pickups.length) {
   const paths = routeDistances(me);
@@ -37,18 +39,24 @@ for (const choice of choices) {
     muzzleDanger(p) * (tankHealth < maximumHealth ? 10 : 4) + (route ? routeValue(p, route) * 3 : 0);
   if (choice.kind === 'shoot') {
     const victim = opponents.find(enemy => aimAt(me, enemy) === me.rotation && clearShot(me, enemy));
-    choice.score += victim && !shotScreened(victim) ? 7 / distance(me, victim) - 2 : -8;
+    choice.score += victim && !shotScreened(victim) ? 10 / distance(me, victim) - 2 : -8;
     if (!victim && canSuppress(target)) choice.score += 10;
     if (route && route.breach && distance(me, route.goal) === 0 && aimAt(me, route.breach) === me.rotation) choice.score += 12;
   }
-  if (choice.kind === 'move') choice.score += Math.random() * 0.7;
+  if (choice.kind === 'move') {
+    choice.score += Math.random() * 0.7;
+    if (lastMoveBlocked && lastMoveBlockedReason === 'tank' && opponents.some(enemy => distance(enemy, p) === 1)) choice.score -= 14;
+    if (lastMoveBlockedReason === 'out-of-bounds') choice.score += exits(p);
+  }
 }
 choices.sort((a, b) => b.score - a.score);
 // Small, safe variation prevents permanent repeated positioning patterns.
 const alternatives = choices.filter(choice => choice.kind === 'move' &&
   bulletDanger(choice.position, 1) === 0 && bulletDanger(choice.position, 2) === 0 &&
   bulletPathDanger(me, choice.position, 1) === 0 && muzzleDanger(choice.position) < 0.3);
-if (alternatives.length && Math.random() < 0.035) {
+const finishing = opponents.some(enemy => enemy.health === 1 && distance(me, enemy) === 1 &&
+  aimAt(me, enemy) === me.rotation && clearShot(me, enemy));
+if (!finishing && alternatives.length && Math.random() < (lastMoveBlocked ? 0.1 : 0.035)) {
   alternatives[Math.floor(Math.random() * alternatives.length)].act();
 } else choices[0].act();
 `,

@@ -1,0 +1,3135 @@
+{
+  "seed": 7193,
+  "cases": 48,
+  "configuration": {
+    "sizes": [
+      8,
+      12,
+      16,
+      20
+    ],
+    "health": [
+      1,
+      3,
+      5
+    ],
+    "modes": [
+      "open",
+      "walls",
+      "pickups",
+      "both"
+    ],
+    "mirroredSeats": true,
+    "independentWorldAndTankRandomness": true,
+    "mirroredInstanceIds": true,
+    "maxTicks": 1000,
+    "noDamageTicks": 125
+  },
+  "sourceHashes": {
+    "easy": "2a1f28a7a72d6d72d8cc143ab311dbcbd8ed0ece5e14f5a056962582eb3e1ea6",
+    "medium": "1b390ffe2fc1b340e7176320af6a81f29e075517d79ef683d22b81429b802598",
+    "hard": "03ba24da8eb61e3d6510f574a18e4889ce45a5e47173904bf9da0f51d835f1d9",
+    "expert": "bbeb7d6fd2a39f67e809492905da3d2452d9f230a99f2c72331f192fd038b026",
+    "overkill": "363f45d3f26a9a996cee5cfa03ba393a29300d98d09086f92772b6fa9ba7bdec"
+  },
+  "official": [
+    {
+      "tanks": [
+        {
+          "id": "easy",
+          "wins": 8,
+          "damage": 34
+        },
+        {
+          "id": "medium",
+          "wins": 78,
+          "damage": 252
+        }
+      ],
+      "games": 96,
+      "ties": 10,
+      "stalemates": 10,
+      "totalTicks": 5072,
+      "blocked": 10,
+      "longestBlock": 1,
+      "configurations": {
+        "open": {
+          "tanks": [
+            {
+              "id": "easy",
+              "wins": 2,
+              "damage": 5
+            },
+            {
+              "id": "medium",
+              "wins": 20,
+              "damage": 66
+            }
+          ],
+          "games": 24,
+          "ties": 2,
+          "stalemates": 2,
+          "totalTicks": 1089,
+          "blocked": 8,
+          "longestBlock": 1
+        },
+        "walls": {
+          "tanks": [
+            {
+              "id": "easy",
+              "wins": 2,
+              "damage": 8
+            },
+            {
+              "id": "medium",
+              "wins": 19,
+              "damage": 61
+            }
+          ],
+          "games": 24,
+          "ties": 3,
+          "stalemates": 3,
+          "totalTicks": 1527,
+          "blocked": 0,
+          "longestBlock": 0
+        },
+        "pickups": {
+          "tanks": [
+            {
+              "id": "easy",
+              "wins": 1,
+              "damage": 10
+            },
+            {
+              "id": "medium",
+              "wins": 20,
+              "damage": 64
+            }
+          ],
+          "games": 24,
+          "ties": 3,
+          "stalemates": 3,
+          "totalTicks": 1088,
+          "blocked": 2,
+          "longestBlock": 1
+        },
+        "both": {
+          "tanks": [
+            {
+              "id": "easy",
+              "wins": 3,
+              "damage": 11
+            },
+            {
+              "id": "medium",
+              "wins": 19,
+              "damage": 61
+            }
+          ],
+          "games": 24,
+          "ties": 2,
+          "stalemates": 2,
+          "totalTicks": 1368,
+          "blocked": 0,
+          "longestBlock": 0
+        }
+      }
+    },
+    {
+      "tanks": [
+        {
+          "id": "easy",
+          "wins": 1,
+          "damage": 11
+        },
+        {
+          "id": "hard",
+          "wins": 85,
+          "damage": 256
+        }
+      ],
+      "games": 96,
+      "ties": 10,
+      "stalemates": 10,
+      "totalTicks": 5468,
+      "blocked": 528,
+      "longestBlock": 72,
+      "configurations": {
+        "open": {
+          "tanks": [
+            {
+              "id": "easy",
+              "wins": 1,
+              "damage": 1
+            },
+            {
+              "id": "hard",
+              "wins": 20,
+              "damage": 57
+            }
+          ],
+          "games": 24,
+          "ties": 3,
+          "stalemates": 3,
+          "totalTicks": 1380,
+          "blocked": 162,
+          "longestBlock": 54
+        },
+        "walls": {
+          "tanks": [
+            {
+              "id": "easy",
+              "wins": 0,
+              "damage": 3
+            },
+            {
+              "id": "hard",
+              "wins": 23,
+              "damage": 67
+            }
+          ],
+          "games": 24,
+          "ties": 1,
+          "stalemates": 1,
+          "totalTicks": 1160,
+          "blocked": 52,
+          "longestBlock": 14
+        },
+        "pickups": {
+          "tanks": [
+            {
+              "id": "easy",
+              "wins": 0,
+              "damage": 2
+            },
+            {
+              "id": "hard",
+              "wins": 19,
+              "damage": 65
+            }
+          ],
+          "games": 24,
+          "ties": 5,
+          "stalemates": 5,
+          "totalTicks": 1555,
+          "blocked": 304,
+          "longestBlock": 72
+        },
+        "both": {
+          "tanks": [
+            {
+              "id": "easy",
+              "wins": 0,
+              "damage": 5
+            },
+            {
+              "id": "hard",
+              "wins": 23,
+              "damage": 67
+            }
+          ],
+          "games": 24,
+          "ties": 1,
+          "stalemates": 1,
+          "totalTicks": 1373,
+          "blocked": 10,
+          "longestBlock": 2
+        }
+      }
+    },
+    {
+      "tanks": [
+        {
+          "id": "easy",
+          "wins": 0,
+          "damage": 6
+        },
+        {
+          "id": "expert",
+          "wins": 78,
+          "damage": 238
+        }
+      ],
+      "games": 96,
+      "ties": 18,
+      "stalemates": 16,
+      "totalTicks": 5506,
+      "blocked": 2492,
+      "longestBlock": 125,
+      "configurations": {
+        "open": {
+          "tanks": [
+            {
+              "id": "easy",
+              "wins": 0,
+              "damage": 2
+            },
+            {
+              "id": "expert",
+              "wins": 19,
+              "damage": 56
+            }
+          ],
+          "games": 24,
+          "ties": 5,
+          "stalemates": 4,
+          "totalTicks": 1094,
+          "blocked": 864,
+          "longestBlock": 97
+        },
+        "walls": {
+          "tanks": [
+            {
+              "id": "easy",
+              "wins": 0,
+              "damage": 0
+            },
+            {
+              "id": "expert",
+              "wins": 21,
+              "damage": 62
+            }
+          ],
+          "games": 24,
+          "ties": 3,
+          "stalemates": 3,
+          "totalTicks": 1267,
+          "blocked": 396,
+          "longestBlock": 115
+        },
+        "pickups": {
+          "tanks": [
+            {
+              "id": "easy",
+              "wins": 0,
+              "damage": 3
+            },
+            {
+              "id": "expert",
+              "wins": 20,
+              "damage": 63
+            }
+          ],
+          "games": 24,
+          "ties": 4,
+          "stalemates": 4,
+          "totalTicks": 1601,
+          "blocked": 426,
+          "longestBlock": 103
+        },
+        "both": {
+          "tanks": [
+            {
+              "id": "easy",
+              "wins": 0,
+              "damage": 1
+            },
+            {
+              "id": "expert",
+              "wins": 18,
+              "damage": 57
+            }
+          ],
+          "games": 24,
+          "ties": 6,
+          "stalemates": 5,
+          "totalTicks": 1544,
+          "blocked": 806,
+          "longestBlock": 125
+        }
+      }
+    },
+    {
+      "tanks": [
+        {
+          "id": "easy",
+          "wins": 0,
+          "damage": 13
+        },
+        {
+          "id": "overkill",
+          "wins": 95,
+          "damage": 282
+        }
+      ],
+      "games": 96,
+      "ties": 1,
+      "stalemates": 1,
+      "totalTicks": 3036,
+      "blocked": 454,
+      "longestBlock": 125,
+      "configurations": {
+        "open": {
+          "tanks": [
+            {
+              "id": "easy",
+              "wins": 0,
+              "damage": 3
+            },
+            {
+              "id": "overkill",
+              "wins": 24,
+              "damage": 72
+            }
+          ],
+          "games": 24,
+          "ties": 0,
+          "stalemates": 0,
+          "totalTicks": 546,
+          "blocked": 44,
+          "longestBlock": 22
+        },
+        "walls": {
+          "tanks": [
+            {
+              "id": "easy",
+              "wins": 0,
+              "damage": 2
+            },
+            {
+              "id": "overkill",
+              "wins": 24,
+              "damage": 72
+            }
+          ],
+          "games": 24,
+          "ties": 0,
+          "stalemates": 0,
+          "totalTicks": 823,
+          "blocked": 94,
+          "longestBlock": 27
+        },
+        "pickups": {
+          "tanks": [
+            {
+              "id": "easy",
+              "wins": 0,
+              "damage": 3
+            },
+            {
+              "id": "overkill",
+              "wins": 24,
+              "damage": 71
+            }
+          ],
+          "games": 24,
+          "ties": 0,
+          "stalemates": 0,
+          "totalTicks": 728,
+          "blocked": 0,
+          "longestBlock": 0
+        },
+        "both": {
+          "tanks": [
+            {
+              "id": "easy",
+              "wins": 0,
+              "damage": 5
+            },
+            {
+              "id": "overkill",
+              "wins": 23,
+              "damage": 67
+            }
+          ],
+          "games": 24,
+          "ties": 1,
+          "stalemates": 1,
+          "totalTicks": 939,
+          "blocked": 316,
+          "longestBlock": 125
+        }
+      }
+    },
+    {
+      "tanks": [
+        {
+          "id": "medium",
+          "wins": 1,
+          "damage": 27
+        },
+        {
+          "id": "hard",
+          "wins": 84,
+          "damage": 268
+        }
+      ],
+      "games": 96,
+      "ties": 11,
+      "stalemates": 7,
+      "totalTicks": 5497,
+      "blocked": 144,
+      "longestBlock": 17,
+      "configurations": {
+        "open": {
+          "tanks": [
+            {
+              "id": "medium",
+              "wins": 1,
+              "damage": 7
+            },
+            {
+              "id": "hard",
+              "wins": 20,
+              "damage": 61
+            }
+          ],
+          "games": 24,
+          "ties": 3,
+          "stalemates": 2,
+          "totalTicks": 1157,
+          "blocked": 100,
+          "longestBlock": 17
+        },
+        "walls": {
+          "tanks": [
+            {
+              "id": "medium",
+              "wins": 0,
+              "damage": 9
+            },
+            {
+              "id": "hard",
+              "wins": 21,
+              "damage": 67
+            }
+          ],
+          "games": 24,
+          "ties": 3,
+          "stalemates": 2,
+          "totalTicks": 1540,
+          "blocked": 4,
+          "longestBlock": 2
+        },
+        "pickups": {
+          "tanks": [
+            {
+              "id": "medium",
+              "wins": 0,
+              "damage": 6
+            },
+            {
+              "id": "hard",
+              "wins": 21,
+              "damage": 68
+            }
+          ],
+          "games": 24,
+          "ties": 3,
+          "stalemates": 2,
+          "totalTicks": 1276,
+          "blocked": 30,
+          "longestBlock": 7
+        },
+        "both": {
+          "tanks": [
+            {
+              "id": "medium",
+              "wins": 0,
+              "damage": 5
+            },
+            {
+              "id": "hard",
+              "wins": 22,
+              "damage": 72
+            }
+          ],
+          "games": 24,
+          "ties": 2,
+          "stalemates": 1,
+          "totalTicks": 1524,
+          "blocked": 10,
+          "longestBlock": 2
+        }
+      }
+    },
+    {
+      "tanks": [
+        {
+          "id": "medium",
+          "wins": 4,
+          "damage": 43
+        },
+        {
+          "id": "expert",
+          "wins": 83,
+          "damage": 276
+        }
+      ],
+      "games": 96,
+      "ties": 9,
+      "stalemates": 4,
+      "totalTicks": 6461,
+      "blocked": 436,
+      "longestBlock": 41,
+      "configurations": {
+        "open": {
+          "tanks": [
+            {
+              "id": "medium",
+              "wins": 1,
+              "damage": 16
+            },
+            {
+              "id": "expert",
+              "wins": 18,
+              "damage": 71
+            }
+          ],
+          "games": 24,
+          "ties": 5,
+          "stalemates": 0,
+          "totalTicks": 1114,
+          "blocked": 218,
+          "longestBlock": 17
+        },
+        "walls": {
+          "tanks": [
+            {
+              "id": "medium",
+              "wins": 1,
+              "damage": 6
+            },
+            {
+              "id": "expert",
+              "wins": 23,
+              "damage": 71
+            }
+          ],
+          "games": 24,
+          "ties": 0,
+          "stalemates": 0,
+          "totalTicks": 1911,
+          "blocked": 10,
+          "longestBlock": 5
+        },
+        "pickups": {
+          "tanks": [
+            {
+              "id": "medium",
+              "wins": 1,
+              "damage": 12
+            },
+            {
+              "id": "expert",
+              "wins": 20,
+              "damage": 64
+            }
+          ],
+          "games": 24,
+          "ties": 3,
+          "stalemates": 3,
+          "totalTicks": 1853,
+          "blocked": 58,
+          "longestBlock": 7
+        },
+        "both": {
+          "tanks": [
+            {
+              "id": "medium",
+              "wins": 1,
+              "damage": 9
+            },
+            {
+              "id": "expert",
+              "wins": 22,
+              "damage": 70
+            }
+          ],
+          "games": 24,
+          "ties": 1,
+          "stalemates": 1,
+          "totalTicks": 1583,
+          "blocked": 150,
+          "longestBlock": 41
+        }
+      }
+    },
+    {
+      "tanks": [
+        {
+          "id": "medium",
+          "wins": 0,
+          "damage": 40
+        },
+        {
+          "id": "overkill",
+          "wins": 96,
+          "damage": 288
+        }
+      ],
+      "games": 96,
+      "ties": 0,
+      "stalemates": 0,
+      "totalTicks": 3378,
+      "blocked": 250,
+      "longestBlock": 27,
+      "configurations": {
+        "open": {
+          "tanks": [
+            {
+              "id": "medium",
+              "wins": 0,
+              "damage": 8
+            },
+            {
+              "id": "overkill",
+              "wins": 24,
+              "damage": 72
+            }
+          ],
+          "games": 24,
+          "ties": 0,
+          "stalemates": 0,
+          "totalTicks": 580,
+          "blocked": 52,
+          "longestBlock": 7
+        },
+        "walls": {
+          "tanks": [
+            {
+              "id": "medium",
+              "wins": 0,
+              "damage": 11
+            },
+            {
+              "id": "overkill",
+              "wins": 24,
+              "damage": 72
+            }
+          ],
+          "games": 24,
+          "ties": 0,
+          "stalemates": 0,
+          "totalTicks": 909,
+          "blocked": 50,
+          "longestBlock": 7
+        },
+        "pickups": {
+          "tanks": [
+            {
+              "id": "medium",
+              "wins": 0,
+              "damage": 13
+            },
+            {
+              "id": "overkill",
+              "wins": 24,
+              "damage": 72
+            }
+          ],
+          "games": 24,
+          "ties": 0,
+          "stalemates": 0,
+          "totalTicks": 805,
+          "blocked": 46,
+          "longestBlock": 19
+        },
+        "both": {
+          "tanks": [
+            {
+              "id": "medium",
+              "wins": 0,
+              "damage": 8
+            },
+            {
+              "id": "overkill",
+              "wins": 24,
+              "damage": 72
+            }
+          ],
+          "games": 24,
+          "ties": 0,
+          "stalemates": 0,
+          "totalTicks": 1084,
+          "blocked": 102,
+          "longestBlock": 27
+        }
+      }
+    },
+    {
+      "tanks": [
+        {
+          "id": "hard",
+          "wins": 10,
+          "damage": 127
+        },
+        {
+          "id": "expert",
+          "wins": 20,
+          "damage": 138
+        }
+      ],
+      "games": 96,
+      "ties": 66,
+      "stalemates": 49,
+      "totalTicks": 9133,
+      "blocked": 1054,
+      "longestBlock": 67,
+      "configurations": {
+        "open": {
+          "tanks": [
+            {
+              "id": "hard",
+              "wins": 2,
+              "damage": 44
+            },
+            {
+              "id": "expert",
+              "wins": 4,
+              "damage": 47
+            }
+          ],
+          "games": 24,
+          "ties": 18,
+          "stalemates": 8,
+          "totalTicks": 2536,
+          "blocked": 126,
+          "longestBlock": 10
+        },
+        "walls": {
+          "tanks": [
+            {
+              "id": "hard",
+              "wins": 3,
+              "damage": 21
+            },
+            {
+              "id": "expert",
+              "wins": 3,
+              "damage": 22
+            }
+          ],
+          "games": 24,
+          "ties": 18,
+          "stalemates": 17,
+          "totalTicks": 2478,
+          "blocked": 426,
+          "longestBlock": 67
+        },
+        "pickups": {
+          "tanks": [
+            {
+              "id": "hard",
+              "wins": 2,
+              "damage": 23
+            },
+            {
+              "id": "expert",
+              "wins": 4,
+              "damage": 25
+            }
+          ],
+          "games": 24,
+          "ties": 18,
+          "stalemates": 14,
+          "totalTicks": 2257,
+          "blocked": 328,
+          "longestBlock": 65
+        },
+        "both": {
+          "tanks": [
+            {
+              "id": "hard",
+              "wins": 3,
+              "damage": 39
+            },
+            {
+              "id": "expert",
+              "wins": 9,
+              "damage": 44
+            }
+          ],
+          "games": 24,
+          "ties": 12,
+          "stalemates": 10,
+          "totalTicks": 1862,
+          "blocked": 174,
+          "longestBlock": 41
+        }
+      }
+    },
+    {
+      "tanks": [
+        {
+          "id": "hard",
+          "wins": 6,
+          "damage": 219
+        },
+        {
+          "id": "overkill",
+          "wins": 66,
+          "damage": 282
+        }
+      ],
+      "games": 96,
+      "ties": 24,
+      "stalemates": 2,
+      "totalTicks": 4086,
+      "blocked": 344,
+      "longestBlock": 27,
+      "configurations": {
+        "open": {
+          "tanks": [
+            {
+              "id": "hard",
+              "wins": 0,
+              "damage": 48
+            },
+            {
+              "id": "overkill",
+              "wins": 24,
+              "damage": 72
+            }
+          ],
+          "games": 24,
+          "ties": 0,
+          "stalemates": 0,
+          "totalTicks": 950,
+          "blocked": 98,
+          "longestBlock": 7
+        },
+        "walls": {
+          "tanks": [
+            {
+              "id": "hard",
+              "wins": 1,
+              "damage": 58
+            },
+            {
+              "id": "overkill",
+              "wins": 14,
+              "damage": 71
+            }
+          ],
+          "games": 24,
+          "ties": 9,
+          "stalemates": 0,
+          "totalTicks": 864,
+          "blocked": 146,
+          "longestBlock": 27
+        },
+        "pickups": {
+          "tanks": [
+            {
+              "id": "hard",
+              "wins": 2,
+              "damage": 59
+            },
+            {
+              "id": "overkill",
+              "wins": 13,
+              "damage": 73
+            }
+          ],
+          "games": 24,
+          "ties": 9,
+          "stalemates": 0,
+          "totalTicks": 1173,
+          "blocked": 42,
+          "longestBlock": 3
+        },
+        "both": {
+          "tanks": [
+            {
+              "id": "hard",
+              "wins": 3,
+              "damage": 54
+            },
+            {
+              "id": "overkill",
+              "wins": 15,
+              "damage": 66
+            }
+          ],
+          "games": 24,
+          "ties": 6,
+          "stalemates": 2,
+          "totalTicks": 1099,
+          "blocked": 58,
+          "longestBlock": 4
+        }
+      }
+    },
+    {
+      "tanks": [
+        {
+          "id": "expert",
+          "wins": 8,
+          "damage": 197
+        },
+        {
+          "id": "overkill",
+          "wins": 12,
+          "damage": 213
+        }
+      ],
+      "games": 96,
+      "ties": 76,
+      "stalemates": 46,
+      "totalTicks": 9043,
+      "blocked": 5634,
+      "longestBlock": 54,
+      "configurations": {
+        "open": {
+          "tanks": [
+            {
+              "id": "expert",
+              "wins": 0,
+              "damage": 28
+            },
+            {
+              "id": "overkill",
+              "wins": 3,
+              "damage": 36
+            }
+          ],
+          "games": 24,
+          "ties": 21,
+          "stalemates": 21,
+          "totalTicks": 3361,
+          "blocked": 2988,
+          "longestBlock": 52
+        },
+        "walls": {
+          "tanks": [
+            {
+              "id": "expert",
+              "wins": 2,
+              "damage": 54
+            },
+            {
+              "id": "overkill",
+              "wins": 4,
+              "damage": 56
+            }
+          ],
+          "games": 24,
+          "ties": 18,
+          "stalemates": 8,
+          "totalTicks": 1794,
+          "blocked": 910,
+          "longestBlock": 34
+        },
+        "pickups": {
+          "tanks": [
+            {
+              "id": "expert",
+              "wins": 1,
+              "damage": 58
+            },
+            {
+              "id": "overkill",
+              "wins": 2,
+              "damage": 62
+            }
+          ],
+          "games": 24,
+          "ties": 21,
+          "stalemates": 9,
+          "totalTicks": 1852,
+          "blocked": 850,
+          "longestBlock": 35
+        },
+        "both": {
+          "tanks": [
+            {
+              "id": "expert",
+              "wins": 5,
+              "damage": 57
+            },
+            {
+              "id": "overkill",
+              "wins": 3,
+              "damage": 59
+            }
+          ],
+          "games": 24,
+          "ties": 16,
+          "stalemates": 8,
+          "totalTicks": 2036,
+          "blocked": 886,
+          "longestBlock": 54
+        }
+      }
+    }
+  ],
+  "references": [
+    {
+      "tanks": [
+        {
+          "id": "easy",
+          "wins": 62,
+          "damage": 187
+        },
+        {
+          "id": "reference:turret",
+          "wins": 28,
+          "damage": 90
+        }
+      ],
+      "games": 96,
+      "ties": 6,
+      "stalemates": 6,
+      "totalTicks": 5173,
+      "blocked": 0,
+      "longestBlock": 0,
+      "configurations": {
+        "open": {
+          "tanks": [
+            {
+              "id": "easy",
+              "wins": 18,
+              "damage": 54
+            },
+            {
+              "id": "reference:turret",
+              "wins": 6,
+              "damage": 18
+            }
+          ],
+          "games": 24,
+          "ties": 0,
+          "stalemates": 0,
+          "totalTicks": 1180,
+          "blocked": 0,
+          "longestBlock": 0
+        },
+        "walls": {
+          "tanks": [
+            {
+              "id": "easy",
+              "wins": 12,
+              "damage": 33
+            },
+            {
+              "id": "reference:turret",
+              "wins": 8,
+              "damage": 30
+            }
+          ],
+          "games": 24,
+          "ties": 4,
+          "stalemates": 4,
+          "totalTicks": 1375,
+          "blocked": 0,
+          "longestBlock": 0
+        },
+        "pickups": {
+          "tanks": [
+            {
+              "id": "easy",
+              "wins": 16,
+              "damage": 53
+            },
+            {
+              "id": "reference:turret",
+              "wins": 8,
+              "damage": 20
+            }
+          ],
+          "games": 24,
+          "ties": 0,
+          "stalemates": 0,
+          "totalTicks": 1095,
+          "blocked": 0,
+          "longestBlock": 0
+        },
+        "both": {
+          "tanks": [
+            {
+              "id": "easy",
+              "wins": 16,
+              "damage": 47
+            },
+            {
+              "id": "reference:turret",
+              "wins": 6,
+              "damage": 22
+            }
+          ],
+          "games": 24,
+          "ties": 2,
+          "stalemates": 2,
+          "totalTicks": 1523,
+          "blocked": 0,
+          "longestBlock": 0
+        }
+      }
+    },
+    {
+      "tanks": [
+        {
+          "id": "easy",
+          "wins": 0,
+          "damage": 0
+        },
+        {
+          "id": "reference:pursuer",
+          "wins": 37,
+          "damage": 105
+        }
+      ],
+      "games": 96,
+      "ties": 59,
+      "stalemates": 59,
+      "totalTicks": 8382,
+      "blocked": 12406,
+      "longestBlock": 125,
+      "configurations": {
+        "open": {
+          "tanks": [
+            {
+              "id": "easy",
+              "wins": 0,
+              "damage": 0
+            },
+            {
+              "id": "reference:pursuer",
+              "wins": 6,
+              "damage": 22
+            }
+          ],
+          "games": 24,
+          "ties": 18,
+          "stalemates": 18,
+          "totalTicks": 2367,
+          "blocked": 4204,
+          "longestBlock": 125
+        },
+        "walls": {
+          "tanks": [
+            {
+              "id": "easy",
+              "wins": 0,
+              "damage": 0
+            },
+            {
+              "id": "reference:pursuer",
+              "wins": 12,
+              "damage": 26
+            }
+          ],
+          "games": 24,
+          "ties": 12,
+          "stalemates": 12,
+          "totalTicks": 1839,
+          "blocked": 2324,
+          "longestBlock": 125
+        },
+        "pickups": {
+          "tanks": [
+            {
+              "id": "easy",
+              "wins": 0,
+              "damage": 0
+            },
+            {
+              "id": "reference:pursuer",
+              "wins": 10,
+              "damage": 34
+            }
+          ],
+          "games": 24,
+          "ties": 14,
+          "stalemates": 14,
+          "totalTicks": 2042,
+          "blocked": 2864,
+          "longestBlock": 125
+        },
+        "both": {
+          "tanks": [
+            {
+              "id": "easy",
+              "wins": 0,
+              "damage": 0
+            },
+            {
+              "id": "reference:pursuer",
+              "wins": 9,
+              "damage": 23
+            }
+          ],
+          "games": 24,
+          "ties": 15,
+          "stalemates": 15,
+          "totalTicks": 2134,
+          "blocked": 3014,
+          "longestBlock": 125
+        }
+      }
+    },
+    {
+      "tanks": [
+        {
+          "id": "easy",
+          "wins": 3,
+          "damage": 0
+        },
+        {
+          "id": "reference:hadden",
+          "wins": 27,
+          "damage": 89
+        }
+      ],
+      "games": 96,
+      "ties": 66,
+      "stalemates": 66,
+      "totalTicks": 9060,
+      "blocked": 11551,
+      "longestBlock": 125,
+      "configurations": {
+        "open": {
+          "tanks": [
+            {
+              "id": "easy",
+              "wins": 0,
+              "damage": 0
+            },
+            {
+              "id": "reference:hadden",
+              "wins": 4,
+              "damage": 17
+            }
+          ],
+          "games": 24,
+          "ties": 20,
+          "stalemates": 20,
+          "totalTicks": 2564,
+          "blocked": 4204,
+          "longestBlock": 125
+        },
+        "walls": {
+          "tanks": [
+            {
+              "id": "easy",
+              "wins": 1,
+              "damage": 0
+            },
+            {
+              "id": "reference:hadden",
+              "wins": 10,
+              "damage": 28
+            }
+          ],
+          "games": 24,
+          "ties": 13,
+          "stalemates": 13,
+          "totalTicks": 1937,
+          "blocked": 2380,
+          "longestBlock": 125
+        },
+        "pickups": {
+          "tanks": [
+            {
+              "id": "easy",
+              "wins": 2,
+              "damage": 0
+            },
+            {
+              "id": "reference:hadden",
+              "wins": 4,
+              "damage": 19
+            }
+          ],
+          "games": 24,
+          "ties": 18,
+          "stalemates": 18,
+          "totalTicks": 2384,
+          "blocked": 2638,
+          "longestBlock": 125
+        },
+        "both": {
+          "tanks": [
+            {
+              "id": "easy",
+              "wins": 0,
+              "damage": 0
+            },
+            {
+              "id": "reference:hadden",
+              "wins": 9,
+              "damage": 25
+            }
+          ],
+          "games": 24,
+          "ties": 15,
+          "stalemates": 15,
+          "totalTicks": 2175,
+          "blocked": 2329,
+          "longestBlock": 125
+        }
+      }
+    },
+    {
+      "tanks": [
+        {
+          "id": "easy",
+          "wins": 0,
+          "damage": 13
+        },
+        {
+          "id": "reference:previous-checkmate",
+          "wins": 95,
+          "damage": 282
+        }
+      ],
+      "games": 96,
+      "ties": 1,
+      "stalemates": 1,
+      "totalTicks": 3036,
+      "blocked": 454,
+      "longestBlock": 125,
+      "configurations": {
+        "open": {
+          "tanks": [
+            {
+              "id": "easy",
+              "wins": 0,
+              "damage": 3
+            },
+            {
+              "id": "reference:previous-checkmate",
+              "wins": 24,
+              "damage": 72
+            }
+          ],
+          "games": 24,
+          "ties": 0,
+          "stalemates": 0,
+          "totalTicks": 546,
+          "blocked": 44,
+          "longestBlock": 22
+        },
+        "walls": {
+          "tanks": [
+            {
+              "id": "easy",
+              "wins": 0,
+              "damage": 2
+            },
+            {
+              "id": "reference:previous-checkmate",
+              "wins": 24,
+              "damage": 72
+            }
+          ],
+          "games": 24,
+          "ties": 0,
+          "stalemates": 0,
+          "totalTicks": 823,
+          "blocked": 94,
+          "longestBlock": 27
+        },
+        "pickups": {
+          "tanks": [
+            {
+              "id": "easy",
+              "wins": 0,
+              "damage": 3
+            },
+            {
+              "id": "reference:previous-checkmate",
+              "wins": 24,
+              "damage": 71
+            }
+          ],
+          "games": 24,
+          "ties": 0,
+          "stalemates": 0,
+          "totalTicks": 728,
+          "blocked": 0,
+          "longestBlock": 0
+        },
+        "both": {
+          "tanks": [
+            {
+              "id": "easy",
+              "wins": 0,
+              "damage": 5
+            },
+            {
+              "id": "reference:previous-checkmate",
+              "wins": 23,
+              "damage": 67
+            }
+          ],
+          "games": 24,
+          "ties": 1,
+          "stalemates": 1,
+          "totalTicks": 939,
+          "blocked": 316,
+          "longestBlock": 125
+        }
+      }
+    },
+    {
+      "tanks": [
+        {
+          "id": "medium",
+          "wins": 65,
+          "damage": 195
+        },
+        {
+          "id": "reference:turret",
+          "wins": 17,
+          "damage": 55
+        }
+      ],
+      "games": 96,
+      "ties": 14,
+      "stalemates": 14,
+      "totalTicks": 3589,
+      "blocked": 0,
+      "longestBlock": 0,
+      "configurations": {
+        "open": {
+          "tanks": [
+            {
+              "id": "medium",
+              "wins": 18,
+              "damage": 54
+            },
+            {
+              "id": "reference:turret",
+              "wins": 3,
+              "damage": 7
+            }
+          ],
+          "games": 24,
+          "ties": 3,
+          "stalemates": 3,
+          "totalTicks": 822,
+          "blocked": 0,
+          "longestBlock": 0
+        },
+        "walls": {
+          "tanks": [
+            {
+              "id": "medium",
+              "wins": 14,
+              "damage": 36
+            },
+            {
+              "id": "reference:turret",
+              "wins": 4,
+              "damage": 20
+            }
+          ],
+          "games": 24,
+          "ties": 6,
+          "stalemates": 6,
+          "totalTicks": 1313,
+          "blocked": 0,
+          "longestBlock": 0
+        },
+        "pickups": {
+          "tanks": [
+            {
+              "id": "medium",
+              "wins": 16,
+              "damage": 52
+            },
+            {
+              "id": "reference:turret",
+              "wins": 7,
+              "damage": 19
+            }
+          ],
+          "games": 24,
+          "ties": 1,
+          "stalemates": 1,
+          "totalTicks": 499,
+          "blocked": 0,
+          "longestBlock": 0
+        },
+        "both": {
+          "tanks": [
+            {
+              "id": "medium",
+              "wins": 17,
+              "damage": 53
+            },
+            {
+              "id": "reference:turret",
+              "wins": 3,
+              "damage": 9
+            }
+          ],
+          "games": 24,
+          "ties": 4,
+          "stalemates": 4,
+          "totalTicks": 955,
+          "blocked": 0,
+          "longestBlock": 0
+        }
+      }
+    },
+    {
+      "tanks": [
+        {
+          "id": "medium",
+          "wins": 24,
+          "damage": 40
+        },
+        {
+          "id": "reference:pursuer",
+          "wins": 58,
+          "damage": 255
+        }
+      ],
+      "games": 96,
+      "ties": 14,
+      "stalemates": 14,
+      "totalTicks": 5337,
+      "blocked": 1006,
+      "longestBlock": 53,
+      "configurations": {
+        "open": {
+          "tanks": [
+            {
+              "id": "medium",
+              "wins": 6,
+              "damage": 11
+            },
+            {
+              "id": "reference:pursuer",
+              "wins": 18,
+              "damage": 74
+            }
+          ],
+          "games": 24,
+          "ties": 0,
+          "stalemates": 0,
+          "totalTicks": 1248,
+          "blocked": 404,
+          "longestBlock": 50
+        },
+        "walls": {
+          "tanks": [
+            {
+              "id": "medium",
+              "wins": 7,
+              "damage": 8
+            },
+            {
+              "id": "reference:pursuer",
+              "wins": 8,
+              "damage": 47
+            }
+          ],
+          "games": 24,
+          "ties": 9,
+          "stalemates": 9,
+          "totalTicks": 1819,
+          "blocked": 88,
+          "longestBlock": 13
+        },
+        "pickups": {
+          "tanks": [
+            {
+              "id": "medium",
+              "wins": 6,
+              "damage": 15
+            },
+            {
+              "id": "reference:pursuer",
+              "wins": 18,
+              "damage": 73
+            }
+          ],
+          "games": 24,
+          "ties": 0,
+          "stalemates": 0,
+          "totalTicks": 892,
+          "blocked": 138,
+          "longestBlock": 27
+        },
+        "both": {
+          "tanks": [
+            {
+              "id": "medium",
+              "wins": 5,
+              "damage": 6
+            },
+            {
+              "id": "reference:pursuer",
+              "wins": 14,
+              "damage": 61
+            }
+          ],
+          "games": 24,
+          "ties": 5,
+          "stalemates": 5,
+          "totalTicks": 1378,
+          "blocked": 376,
+          "longestBlock": 53
+        }
+      }
+    },
+    {
+      "tanks": [
+        {
+          "id": "medium",
+          "wins": 31,
+          "damage": 82
+        },
+        {
+          "id": "reference:hadden",
+          "wins": 33,
+          "damage": 149
+        }
+      ],
+      "games": 96,
+      "ties": 32,
+      "stalemates": 32,
+      "totalTicks": 9916,
+      "blocked": 1504,
+      "longestBlock": 53,
+      "configurations": {
+        "open": {
+          "tanks": [
+            {
+              "id": "medium",
+              "wins": 10,
+              "damage": 17
+            },
+            {
+              "id": "reference:hadden",
+              "wins": 9,
+              "damage": 47
+            }
+          ],
+          "games": 24,
+          "ties": 5,
+          "stalemates": 5,
+          "totalTicks": 2511,
+          "blocked": 640,
+          "longestBlock": 50
+        },
+        "walls": {
+          "tanks": [
+            {
+              "id": "medium",
+              "wins": 6,
+              "damage": 18
+            },
+            {
+              "id": "reference:hadden",
+              "wins": 10,
+              "damage": 39
+            }
+          ],
+          "games": 24,
+          "ties": 8,
+          "stalemates": 8,
+          "totalTicks": 2418,
+          "blocked": 180,
+          "longestBlock": 13
+        },
+        "pickups": {
+          "tanks": [
+            {
+              "id": "medium",
+              "wins": 6,
+              "damage": 12
+            },
+            {
+              "id": "reference:hadden",
+              "wins": 11,
+              "damage": 45
+            }
+          ],
+          "games": 24,
+          "ties": 7,
+          "stalemates": 7,
+          "totalTicks": 2391,
+          "blocked": 162,
+          "longestBlock": 27
+        },
+        "both": {
+          "tanks": [
+            {
+              "id": "medium",
+              "wins": 9,
+              "damage": 35
+            },
+            {
+              "id": "reference:hadden",
+              "wins": 3,
+              "damage": 18
+            }
+          ],
+          "games": 24,
+          "ties": 12,
+          "stalemates": 12,
+          "totalTicks": 2596,
+          "blocked": 522,
+          "longestBlock": 53
+        }
+      }
+    },
+    {
+      "tanks": [
+        {
+          "id": "medium",
+          "wins": 0,
+          "damage": 40
+        },
+        {
+          "id": "reference:previous-checkmate",
+          "wins": 96,
+          "damage": 288
+        }
+      ],
+      "games": 96,
+      "ties": 0,
+      "stalemates": 0,
+      "totalTicks": 3378,
+      "blocked": 250,
+      "longestBlock": 27,
+      "configurations": {
+        "open": {
+          "tanks": [
+            {
+              "id": "medium",
+              "wins": 0,
+              "damage": 8
+            },
+            {
+              "id": "reference:previous-checkmate",
+              "wins": 24,
+              "damage": 72
+            }
+          ],
+          "games": 24,
+          "ties": 0,
+          "stalemates": 0,
+          "totalTicks": 580,
+          "blocked": 52,
+          "longestBlock": 7
+        },
+        "walls": {
+          "tanks": [
+            {
+              "id": "medium",
+              "wins": 0,
+              "damage": 11
+            },
+            {
+              "id": "reference:previous-checkmate",
+              "wins": 24,
+              "damage": 72
+            }
+          ],
+          "games": 24,
+          "ties": 0,
+          "stalemates": 0,
+          "totalTicks": 909,
+          "blocked": 50,
+          "longestBlock": 7
+        },
+        "pickups": {
+          "tanks": [
+            {
+              "id": "medium",
+              "wins": 0,
+              "damage": 13
+            },
+            {
+              "id": "reference:previous-checkmate",
+              "wins": 24,
+              "damage": 72
+            }
+          ],
+          "games": 24,
+          "ties": 0,
+          "stalemates": 0,
+          "totalTicks": 805,
+          "blocked": 46,
+          "longestBlock": 19
+        },
+        "both": {
+          "tanks": [
+            {
+              "id": "medium",
+              "wins": 0,
+              "damage": 8
+            },
+            {
+              "id": "reference:previous-checkmate",
+              "wins": 24,
+              "damage": 72
+            }
+          ],
+          "games": 24,
+          "ties": 0,
+          "stalemates": 0,
+          "totalTicks": 1084,
+          "blocked": 102,
+          "longestBlock": 27
+        }
+      }
+    },
+    {
+      "tanks": [
+        {
+          "id": "hard",
+          "wins": 91,
+          "damage": 275
+        },
+        {
+          "id": "reference:turret",
+          "wins": 1,
+          "damage": 1
+        }
+      ],
+      "games": 96,
+      "ties": 4,
+      "stalemates": 4,
+      "totalTicks": 3071,
+      "blocked": 0,
+      "longestBlock": 0,
+      "configurations": {
+        "open": {
+          "tanks": [
+            {
+              "id": "hard",
+              "wins": 23,
+              "damage": 71
+            },
+            {
+              "id": "reference:turret",
+              "wins": 1,
+              "damage": 1
+            }
+          ],
+          "games": 24,
+          "ties": 0,
+          "stalemates": 0,
+          "totalTicks": 620,
+          "blocked": 0,
+          "longestBlock": 0
+        },
+        "walls": {
+          "tanks": [
+            {
+              "id": "hard",
+              "wins": 23,
+              "damage": 67
+            },
+            {
+              "id": "reference:turret",
+              "wins": 0,
+              "damage": 0
+            }
+          ],
+          "games": 24,
+          "ties": 1,
+          "stalemates": 1,
+          "totalTicks": 814,
+          "blocked": 0,
+          "longestBlock": 0
+        },
+        "pickups": {
+          "tanks": [
+            {
+              "id": "hard",
+              "wins": 23,
+              "damage": 71
+            },
+            {
+              "id": "reference:turret",
+              "wins": 0,
+              "damage": 0
+            }
+          ],
+          "games": 24,
+          "ties": 1,
+          "stalemates": 1,
+          "totalTicks": 738,
+          "blocked": 0,
+          "longestBlock": 0
+        },
+        "both": {
+          "tanks": [
+            {
+              "id": "hard",
+              "wins": 22,
+              "damage": 66
+            },
+            {
+              "id": "reference:turret",
+              "wins": 0,
+              "damage": 0
+            }
+          ],
+          "games": 24,
+          "ties": 2,
+          "stalemates": 2,
+          "totalTicks": 899,
+          "blocked": 0,
+          "longestBlock": 0
+        }
+      }
+    },
+    {
+      "tanks": [
+        {
+          "id": "hard",
+          "wins": 40,
+          "damage": 107
+        },
+        {
+          "id": "reference:pursuer",
+          "wins": 2,
+          "damage": 146
+        }
+      ],
+      "games": 96,
+      "ties": 54,
+      "stalemates": 41,
+      "totalTicks": 6909,
+      "blocked": 1294,
+      "longestBlock": 77,
+      "configurations": {
+        "open": {
+          "tanks": [
+            {
+              "id": "hard",
+              "wins": 8,
+              "damage": 25
+            },
+            {
+              "id": "reference:pursuer",
+              "wins": 0,
+              "damage": 35
+            }
+          ],
+          "games": 24,
+          "ties": 16,
+          "stalemates": 13,
+          "totalTicks": 1811,
+          "blocked": 294,
+          "longestBlock": 71
+        },
+        "walls": {
+          "tanks": [
+            {
+              "id": "hard",
+              "wins": 12,
+              "damage": 22
+            },
+            {
+              "id": "reference:pursuer",
+              "wins": 1,
+              "damage": 22
+            }
+          ],
+          "games": 24,
+          "ties": 11,
+          "stalemates": 11,
+          "totalTicks": 2137,
+          "blocked": 298,
+          "longestBlock": 77
+        },
+        "pickups": {
+          "tanks": [
+            {
+              "id": "hard",
+              "wins": 10,
+              "damage": 32
+            },
+            {
+              "id": "reference:pursuer",
+              "wins": 0,
+              "damage": 54
+            }
+          ],
+          "games": 24,
+          "ties": 14,
+          "stalemates": 7,
+          "totalTicks": 1174,
+          "blocked": 330,
+          "longestBlock": 39
+        },
+        "both": {
+          "tanks": [
+            {
+              "id": "hard",
+              "wins": 10,
+              "damage": 28
+            },
+            {
+              "id": "reference:pursuer",
+              "wins": 1,
+              "damage": 35
+            }
+          ],
+          "games": 24,
+          "ties": 13,
+          "stalemates": 10,
+          "totalTicks": 1787,
+          "blocked": 372,
+          "longestBlock": 53
+        }
+      }
+    },
+    {
+      "tanks": [
+        {
+          "id": "hard",
+          "wins": 78,
+          "damage": 184
+        },
+        {
+          "id": "reference:hadden",
+          "wins": 1,
+          "damage": 104
+        }
+      ],
+      "games": 96,
+      "ties": 17,
+      "stalemates": 17,
+      "totalTicks": 9320,
+      "blocked": 2036,
+      "longestBlock": 123,
+      "configurations": {
+        "open": {
+          "tanks": [
+            {
+              "id": "hard",
+              "wins": 21,
+              "damage": 52
+            },
+            {
+              "id": "reference:hadden",
+              "wins": 0,
+              "damage": 18
+            }
+          ],
+          "games": 24,
+          "ties": 3,
+          "stalemates": 3,
+          "totalTicks": 2590,
+          "blocked": 324,
+          "longestBlock": 71
+        },
+        "walls": {
+          "tanks": [
+            {
+              "id": "hard",
+              "wins": 23,
+              "damage": 48
+            },
+            {
+              "id": "reference:hadden",
+              "wins": 0,
+              "damage": 30
+            }
+          ],
+          "games": 24,
+          "ties": 1,
+          "stalemates": 1,
+          "totalTicks": 1731,
+          "blocked": 361,
+          "longestBlock": 77
+        },
+        "pickups": {
+          "tanks": [
+            {
+              "id": "hard",
+              "wins": 16,
+              "damage": 41
+            },
+            {
+              "id": "reference:hadden",
+              "wins": 0,
+              "damage": 34
+            }
+          ],
+          "games": 24,
+          "ties": 8,
+          "stalemates": 8,
+          "totalTicks": 3242,
+          "blocked": 376,
+          "longestBlock": 39
+        },
+        "both": {
+          "tanks": [
+            {
+              "id": "hard",
+              "wins": 18,
+              "damage": 43
+            },
+            {
+              "id": "reference:hadden",
+              "wins": 1,
+              "damage": 22
+            }
+          ],
+          "games": 24,
+          "ties": 5,
+          "stalemates": 5,
+          "totalTicks": 1757,
+          "blocked": 975,
+          "longestBlock": 123
+        }
+      }
+    },
+    {
+      "tanks": [
+        {
+          "id": "hard",
+          "wins": 6,
+          "damage": 219
+        },
+        {
+          "id": "reference:previous-checkmate",
+          "wins": 66,
+          "damage": 282
+        }
+      ],
+      "games": 96,
+      "ties": 24,
+      "stalemates": 2,
+      "totalTicks": 4086,
+      "blocked": 344,
+      "longestBlock": 27,
+      "configurations": {
+        "open": {
+          "tanks": [
+            {
+              "id": "hard",
+              "wins": 0,
+              "damage": 48
+            },
+            {
+              "id": "reference:previous-checkmate",
+              "wins": 24,
+              "damage": 72
+            }
+          ],
+          "games": 24,
+          "ties": 0,
+          "stalemates": 0,
+          "totalTicks": 950,
+          "blocked": 98,
+          "longestBlock": 7
+        },
+        "walls": {
+          "tanks": [
+            {
+              "id": "hard",
+              "wins": 1,
+              "damage": 58
+            },
+            {
+              "id": "reference:previous-checkmate",
+              "wins": 14,
+              "damage": 71
+            }
+          ],
+          "games": 24,
+          "ties": 9,
+          "stalemates": 0,
+          "totalTicks": 864,
+          "blocked": 146,
+          "longestBlock": 27
+        },
+        "pickups": {
+          "tanks": [
+            {
+              "id": "hard",
+              "wins": 2,
+              "damage": 59
+            },
+            {
+              "id": "reference:previous-checkmate",
+              "wins": 13,
+              "damage": 73
+            }
+          ],
+          "games": 24,
+          "ties": 9,
+          "stalemates": 0,
+          "totalTicks": 1173,
+          "blocked": 42,
+          "longestBlock": 3
+        },
+        "both": {
+          "tanks": [
+            {
+              "id": "hard",
+              "wins": 3,
+              "damage": 54
+            },
+            {
+              "id": "reference:previous-checkmate",
+              "wins": 15,
+              "damage": 66
+            }
+          ],
+          "games": 24,
+          "ties": 6,
+          "stalemates": 2,
+          "totalTicks": 1099,
+          "blocked": 58,
+          "longestBlock": 4
+        }
+      }
+    },
+    {
+      "tanks": [
+        {
+          "id": "expert",
+          "wins": 80,
+          "damage": 242
+        },
+        {
+          "id": "reference:turret",
+          "wins": 0,
+          "damage": 0
+        }
+      ],
+      "games": 96,
+      "ties": 16,
+      "stalemates": 16,
+      "totalTicks": 3925,
+      "blocked": 0,
+      "longestBlock": 0,
+      "configurations": {
+        "open": {
+          "tanks": [
+            {
+              "id": "expert",
+              "wins": 21,
+              "damage": 61
+            },
+            {
+              "id": "reference:turret",
+              "wins": 0,
+              "damage": 0
+            }
+          ],
+          "games": 24,
+          "ties": 3,
+          "stalemates": 3,
+          "totalTicks": 838,
+          "blocked": 0,
+          "longestBlock": 0
+        },
+        "walls": {
+          "tanks": [
+            {
+              "id": "expert",
+              "wins": 20,
+              "damage": 58
+            },
+            {
+              "id": "reference:turret",
+              "wins": 0,
+              "damage": 0
+            }
+          ],
+          "games": 24,
+          "ties": 4,
+          "stalemates": 4,
+          "totalTicks": 1079,
+          "blocked": 0,
+          "longestBlock": 0
+        },
+        "pickups": {
+          "tanks": [
+            {
+              "id": "expert",
+              "wins": 18,
+              "damage": 60
+            },
+            {
+              "id": "reference:turret",
+              "wins": 0,
+              "damage": 0
+            }
+          ],
+          "games": 24,
+          "ties": 6,
+          "stalemates": 6,
+          "totalTicks": 1096,
+          "blocked": 0,
+          "longestBlock": 0
+        },
+        "both": {
+          "tanks": [
+            {
+              "id": "expert",
+              "wins": 21,
+              "damage": 63
+            },
+            {
+              "id": "reference:turret",
+              "wins": 0,
+              "damage": 0
+            }
+          ],
+          "games": 24,
+          "ties": 3,
+          "stalemates": 3,
+          "totalTicks": 912,
+          "blocked": 0,
+          "longestBlock": 0
+        }
+      }
+    },
+    {
+      "tanks": [
+        {
+          "id": "expert",
+          "wins": 50,
+          "damage": 96
+        },
+        {
+          "id": "reference:pursuer",
+          "wins": 1,
+          "damage": 108
+        }
+      ],
+      "games": 96,
+      "ties": 45,
+      "stalemates": 41,
+      "totalTicks": 9001,
+      "blocked": 2690,
+      "longestBlock": 125,
+      "configurations": {
+        "open": {
+          "tanks": [
+            {
+              "id": "expert",
+              "wins": 17,
+              "damage": 45
+            },
+            {
+              "id": "reference:pursuer",
+              "wins": 0,
+              "damage": 14
+            }
+          ],
+          "games": 24,
+          "ties": 7,
+          "stalemates": 6,
+          "totalTicks": 2465,
+          "blocked": 456,
+          "longestBlock": 81
+        },
+        "walls": {
+          "tanks": [
+            {
+              "id": "expert",
+              "wins": 10,
+              "damage": 16
+            },
+            {
+              "id": "reference:pursuer",
+              "wins": 0,
+              "damage": 29
+            }
+          ],
+          "games": 24,
+          "ties": 14,
+          "stalemates": 13,
+          "totalTicks": 2154,
+          "blocked": 614,
+          "longestBlock": 119
+        },
+        "pickups": {
+          "tanks": [
+            {
+              "id": "expert",
+              "wins": 12,
+              "damage": 19
+            },
+            {
+              "id": "reference:pursuer",
+              "wins": 0,
+              "damage": 34
+            }
+          ],
+          "games": 24,
+          "ties": 12,
+          "stalemates": 11,
+          "totalTicks": 1985,
+          "blocked": 1080,
+          "longestBlock": 125
+        },
+        "both": {
+          "tanks": [
+            {
+              "id": "expert",
+              "wins": 11,
+              "damage": 16
+            },
+            {
+              "id": "reference:pursuer",
+              "wins": 1,
+              "damage": 31
+            }
+          ],
+          "games": 24,
+          "ties": 12,
+          "stalemates": 11,
+          "totalTicks": 2397,
+          "blocked": 540,
+          "longestBlock": 48
+        }
+      }
+    },
+    {
+      "tanks": [
+        {
+          "id": "expert",
+          "wins": 32,
+          "damage": 57
+        },
+        {
+          "id": "reference:hadden",
+          "wins": 2,
+          "damage": 70
+        }
+      ],
+      "games": 96,
+      "ties": 62,
+      "stalemates": 61,
+      "totalTicks": 11060,
+      "blocked": 5042,
+      "longestBlock": 125,
+      "configurations": {
+        "open": {
+          "tanks": [
+            {
+              "id": "expert",
+              "wins": 8,
+              "damage": 15
+            },
+            {
+              "id": "reference:hadden",
+              "wins": 0,
+              "damage": 16
+            }
+          ],
+          "games": 24,
+          "ties": 16,
+          "stalemates": 15,
+          "totalTicks": 2800,
+          "blocked": 1642,
+          "longestBlock": 80
+        },
+        "walls": {
+          "tanks": [
+            {
+              "id": "expert",
+              "wins": 11,
+              "damage": 20
+            },
+            {
+              "id": "reference:hadden",
+              "wins": 0,
+              "damage": 20
+            }
+          ],
+          "games": 24,
+          "ties": 13,
+          "stalemates": 13,
+          "totalTicks": 2418,
+          "blocked": 867,
+          "longestBlock": 119
+        },
+        "pickups": {
+          "tanks": [
+            {
+              "id": "expert",
+              "wins": 2,
+              "damage": 4
+            },
+            {
+              "id": "reference:hadden",
+              "wins": 1,
+              "damage": 13
+            }
+          ],
+          "games": 24,
+          "ties": 21,
+          "stalemates": 21,
+          "totalTicks": 3258,
+          "blocked": 1804,
+          "longestBlock": 125
+        },
+        "both": {
+          "tanks": [
+            {
+              "id": "expert",
+              "wins": 11,
+              "damage": 18
+            },
+            {
+              "id": "reference:hadden",
+              "wins": 1,
+              "damage": 21
+            }
+          ],
+          "games": 24,
+          "ties": 12,
+          "stalemates": 12,
+          "totalTicks": 2584,
+          "blocked": 729,
+          "longestBlock": 68
+        }
+      }
+    },
+    {
+      "tanks": [
+        {
+          "id": "expert",
+          "wins": 8,
+          "damage": 197
+        },
+        {
+          "id": "reference:previous-checkmate",
+          "wins": 12,
+          "damage": 213
+        }
+      ],
+      "games": 96,
+      "ties": 76,
+      "stalemates": 46,
+      "totalTicks": 9043,
+      "blocked": 5634,
+      "longestBlock": 54,
+      "configurations": {
+        "open": {
+          "tanks": [
+            {
+              "id": "expert",
+              "wins": 0,
+              "damage": 28
+            },
+            {
+              "id": "reference:previous-checkmate",
+              "wins": 3,
+              "damage": 36
+            }
+          ],
+          "games": 24,
+          "ties": 21,
+          "stalemates": 21,
+          "totalTicks": 3361,
+          "blocked": 2988,
+          "longestBlock": 52
+        },
+        "walls": {
+          "tanks": [
+            {
+              "id": "expert",
+              "wins": 2,
+              "damage": 54
+            },
+            {
+              "id": "reference:previous-checkmate",
+              "wins": 4,
+              "damage": 56
+            }
+          ],
+          "games": 24,
+          "ties": 18,
+          "stalemates": 8,
+          "totalTicks": 1794,
+          "blocked": 910,
+          "longestBlock": 34
+        },
+        "pickups": {
+          "tanks": [
+            {
+              "id": "expert",
+              "wins": 1,
+              "damage": 58
+            },
+            {
+              "id": "reference:previous-checkmate",
+              "wins": 2,
+              "damage": 62
+            }
+          ],
+          "games": 24,
+          "ties": 21,
+          "stalemates": 9,
+          "totalTicks": 1852,
+          "blocked": 850,
+          "longestBlock": 35
+        },
+        "both": {
+          "tanks": [
+            {
+              "id": "expert",
+              "wins": 5,
+              "damage": 57
+            },
+            {
+              "id": "reference:previous-checkmate",
+              "wins": 3,
+              "damage": 59
+            }
+          ],
+          "games": 24,
+          "ties": 16,
+          "stalemates": 8,
+          "totalTicks": 2036,
+          "blocked": 886,
+          "longestBlock": 54
+        }
+      }
+    },
+    {
+      "tanks": [
+        {
+          "id": "overkill",
+          "wins": 82,
+          "damage": 250
+        },
+        {
+          "id": "reference:turret",
+          "wins": 0,
+          "damage": 0
+        }
+      ],
+      "games": 96,
+      "ties": 14,
+      "stalemates": 14,
+      "totalTicks": 4131,
+      "blocked": 0,
+      "longestBlock": 0,
+      "configurations": {
+        "open": {
+          "tanks": [
+            {
+              "id": "overkill",
+              "wins": 24,
+              "damage": 72
+            },
+            {
+              "id": "reference:turret",
+              "wins": 0,
+              "damage": 0
+            }
+          ],
+          "games": 24,
+          "ties": 0,
+          "stalemates": 0,
+          "totalTicks": 854,
+          "blocked": 0,
+          "longestBlock": 0
+        },
+        "walls": {
+          "tanks": [
+            {
+              "id": "overkill",
+              "wins": 20,
+              "damage": 56
+            },
+            {
+              "id": "reference:turret",
+              "wins": 0,
+              "damage": 0
+            }
+          ],
+          "games": 24,
+          "ties": 4,
+          "stalemates": 4,
+          "totalTicks": 1041,
+          "blocked": 0,
+          "longestBlock": 0
+        },
+        "pickups": {
+          "tanks": [
+            {
+              "id": "overkill",
+              "wins": 17,
+              "damage": 57
+            },
+            {
+              "id": "reference:turret",
+              "wins": 0,
+              "damage": 0
+            }
+          ],
+          "games": 24,
+          "ties": 7,
+          "stalemates": 7,
+          "totalTicks": 1237,
+          "blocked": 0,
+          "longestBlock": 0
+        },
+        "both": {
+          "tanks": [
+            {
+              "id": "overkill",
+              "wins": 21,
+              "damage": 65
+            },
+            {
+              "id": "reference:turret",
+              "wins": 0,
+              "damage": 0
+            }
+          ],
+          "games": 24,
+          "ties": 3,
+          "stalemates": 3,
+          "totalTicks": 999,
+          "blocked": 0,
+          "longestBlock": 0
+        }
+      }
+    },
+    {
+      "tanks": [
+        {
+          "id": "overkill",
+          "wins": 37,
+          "damage": 194
+        },
+        {
+          "id": "reference:pursuer",
+          "wins": 0,
+          "damage": 231
+        }
+      ],
+      "games": 96,
+      "ties": 59,
+      "stalemates": 32,
+      "totalTicks": 6169,
+      "blocked": 3158,
+      "longestBlock": 55,
+      "configurations": {
+        "open": {
+          "tanks": [
+            {
+              "id": "overkill",
+              "wins": 6,
+              "damage": 53
+            },
+            {
+              "id": "reference:pursuer",
+              "wins": 0,
+              "damage": 53
+            }
+          ],
+          "games": 24,
+          "ties": 18,
+          "stalemates": 14,
+          "totalTicks": 2244,
+          "blocked": 1734,
+          "longestBlock": 55
+        },
+        "walls": {
+          "tanks": [
+            {
+              "id": "overkill",
+              "wins": 9,
+              "damage": 50
+            },
+            {
+              "id": "reference:pursuer",
+              "wins": 0,
+              "damage": 60
+            }
+          ],
+          "games": 24,
+          "ties": 15,
+          "stalemates": 6,
+          "totalTicks": 1334,
+          "blocked": 536,
+          "longestBlock": 38
+        },
+        "pickups": {
+          "tanks": [
+            {
+              "id": "overkill",
+              "wins": 13,
+              "damage": 44
+            },
+            {
+              "id": "reference:pursuer",
+              "wins": 0,
+              "damage": 59
+            }
+          ],
+          "games": 24,
+          "ties": 11,
+          "stalemates": 5,
+          "totalTicks": 982,
+          "blocked": 392,
+          "longestBlock": 26
+        },
+        "both": {
+          "tanks": [
+            {
+              "id": "overkill",
+              "wins": 9,
+              "damage": 47
+            },
+            {
+              "id": "reference:pursuer",
+              "wins": 0,
+              "damage": 59
+            }
+          ],
+          "games": 24,
+          "ties": 15,
+          "stalemates": 7,
+          "totalTicks": 1609,
+          "blocked": 496,
+          "longestBlock": 44
+        }
+      }
+    },
+    {
+      "tanks": [
+        {
+          "id": "overkill",
+          "wins": 75,
+          "damage": 159
+        },
+        {
+          "id": "reference:hadden",
+          "wins": 0,
+          "damage": 141
+        }
+      ],
+      "games": 96,
+      "ties": 21,
+      "stalemates": 21,
+      "totalTicks": 10978,
+      "blocked": 2474,
+      "longestBlock": 124,
+      "configurations": {
+        "open": {
+          "tanks": [
+            {
+              "id": "overkill",
+              "wins": 20,
+              "damage": 36
+            },
+            {
+              "id": "reference:hadden",
+              "wins": 0,
+              "damage": 27
+            }
+          ],
+          "games": 24,
+          "ties": 4,
+          "stalemates": 4,
+          "totalTicks": 2405,
+          "blocked": 602,
+          "longestBlock": 64
+        },
+        "walls": {
+          "tanks": [
+            {
+              "id": "overkill",
+              "wins": 20,
+              "damage": 42
+            },
+            {
+              "id": "reference:hadden",
+              "wins": 0,
+              "damage": 32
+            }
+          ],
+          "games": 24,
+          "ties": 4,
+          "stalemates": 4,
+          "totalTicks": 2315,
+          "blocked": 575,
+          "longestBlock": 48
+        },
+        "pickups": {
+          "tanks": [
+            {
+              "id": "overkill",
+              "wins": 17,
+              "damage": 35
+            },
+            {
+              "id": "reference:hadden",
+              "wins": 0,
+              "damage": 52
+            }
+          ],
+          "games": 24,
+          "ties": 7,
+          "stalemates": 7,
+          "totalTicks": 3379,
+          "blocked": 664,
+          "longestBlock": 38
+        },
+        "both": {
+          "tanks": [
+            {
+              "id": "overkill",
+              "wins": 18,
+              "damage": 46
+            },
+            {
+              "id": "reference:hadden",
+              "wins": 0,
+              "damage": 30
+            }
+          ],
+          "games": 24,
+          "ties": 6,
+          "stalemates": 6,
+          "totalTicks": 2879,
+          "blocked": 633,
+          "longestBlock": 124
+        }
+      }
+    },
+    {
+      "tanks": [
+        {
+          "id": "overkill",
+          "wins": 2,
+          "damage": 234
+        },
+        {
+          "id": "reference:previous-checkmate",
+          "wins": 2,
+          "damage": 234
+        }
+      ],
+      "games": 96,
+      "ties": 92,
+      "stalemates": 54,
+      "totalTicks": 9304,
+      "blocked": 2072,
+      "longestBlock": 35,
+      "configurations": {
+        "open": {
+          "tanks": [
+            {
+              "id": "overkill",
+              "wins": 0,
+              "damage": 48
+            },
+            {
+              "id": "reference:previous-checkmate",
+              "wins": 0,
+              "damage": 48
+            }
+          ],
+          "games": 24,
+          "ties": 24,
+          "stalemates": 24,
+          "totalTicks": 3464,
+          "blocked": 692,
+          "longestBlock": 35
+        },
+        "walls": {
+          "tanks": [
+            {
+              "id": "overkill",
+              "wins": 2,
+              "damage": 62
+            },
+            {
+              "id": "reference:previous-checkmate",
+              "wins": 2,
+              "damage": 62
+            }
+          ],
+          "games": 24,
+          "ties": 20,
+          "stalemates": 8,
+          "totalTicks": 1620,
+          "blocked": 268,
+          "longestBlock": 10
+        },
+        "pickups": {
+          "tanks": [
+            {
+              "id": "overkill",
+              "wins": 0,
+              "damage": 60
+            },
+            {
+              "id": "reference:previous-checkmate",
+              "wins": 0,
+              "damage": 60
+            }
+          ],
+          "games": 24,
+          "ties": 24,
+          "stalemates": 12,
+          "totalTicks": 1924,
+          "blocked": 464,
+          "longestBlock": 24
+        },
+        "both": {
+          "tanks": [
+            {
+              "id": "overkill",
+              "wins": 0,
+              "damage": 64
+            },
+            {
+              "id": "reference:previous-checkmate",
+              "wins": 0,
+              "damage": 64
+            }
+          ],
+          "games": 24,
+          "ties": 24,
+          "stalemates": 10,
+          "totalTicks": 2296,
+          "blocked": 648,
+          "longestBlock": 27
+        }
+      }
+    }
+  ],
+  "freeForAll": {
+    "tanks": [
+      {
+        "id": "easy",
+        "wins": 0,
+        "damage": 17
+      },
+      {
+        "id": "medium",
+        "wins": 1,
+        "damage": 65
+      },
+      {
+        "id": "hard",
+        "wins": 21,
+        "damage": 242
+      },
+      {
+        "id": "expert",
+        "wins": 21,
+        "damage": 280
+      },
+      {
+        "id": "overkill",
+        "wins": 28,
+        "damage": 363
+      }
+    ],
+    "games": 80,
+    "ties": 9,
+    "stalemates": 23,
+    "totalTicks": 10385,
+    "blocked": 2102,
+    "longestBlock": 46
+  },
+  "elapsedSeconds": 40.63721389999999
+}

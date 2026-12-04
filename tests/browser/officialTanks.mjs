@@ -3,6 +3,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { preview } from 'vite';
 import { launchChrome } from '../../experiments/java-cheerpj/chrome.mjs';
 import { startTankWorkflowFixture } from '../helpers/tankWorkflowFixture.mjs';
+import { BATTLE_SPEED_OPTIONS } from '../../shared/battlePreferences.js';
 
 // Run after npm run build. Only account/storage requests are fixtures;
 // the official catalog, engine, QuickJS, TypeScript compiler and Python workers are real.
@@ -37,7 +38,11 @@ try {
     if (!button) throw Error('Missing button: ' + ${JSON.stringify(text)});
     button.click();
   })()`);
-  const add = name => evaluate(`document.querySelector('button[aria-label=${JSON.stringify('Add one ' + name)}]').click()`);
+  async function add(name) {
+    const count = await evaluate(`Number([...document.querySelectorAll('.battle-tank-quantity output')].find(node => node.getAttribute('aria-label').endsWith(${JSON.stringify(' ' + name + ' selected')})).textContent)`);
+    await evaluate(`document.querySelector('button[aria-label=${JSON.stringify('Add one ' + name)}]').click()`);
+    await until(`!!document.querySelector('output[aria-label=${JSON.stringify((count + 1) + ' ' + name + ' selected')}]')`);
+  }
   const range = (id, value) => evaluate(`(() => {
     const input = document.getElementById(${JSON.stringify(id)});
     Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, ${JSON.stringify(String(value))});
@@ -47,9 +52,9 @@ try {
   for (const size of [8, 20]) {
     for (const [walls, powerups] of [[false, false], [true, false], [false, true], [true, true]]) {
       await chrome.send('Page.navigate', { url: origin + '/battle' }, page.target.sessionId);
-      await until('!!document.querySelector("#enable-powerups")');
+      await until('!!document.querySelector(".battle-setup fieldset:not(:disabled)")');
       await range('arena-size', size);
-      await range('battle-speed', 0);
+      await range('battle-speed', BATTLE_SPEED_OPTIONS.indexOf(0.01));
       for (const name of ['Firefly (Easy)', 'Bloodhound (Medium)', 'Sidewinder (Hard)', 'Prism (Expert)', 'Checkmate (Overkill)']) {
         await add(name);
         if (size === 20) await add(name);

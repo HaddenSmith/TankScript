@@ -1,0 +1,73 @@
+{
+  "seed": 57199,
+  "cases": 48,
+  "configuration": {
+    "sizes": [
+      8,
+      12,
+      16,
+      20
+    ],
+    "health": [
+      1,
+      3,
+      5
+    ],
+    "modes": [
+      "open",
+      "walls",
+      "pickups",
+      "both"
+    ],
+    "mirroredSeats": true,
+    "independentWorldAndTankRandomness": true,
+    "mirroredInstanceIds": true,
+    "maxTicks": 1000,
+    "noDamageTicks": 125
+  },
+  "sourceHashes": {
+    "easy": "63f2907de0c9be65c53064a68cd6698a6824afcc52cf89aeceea6320ff0a3243",
+    "medium": "1b79d914492e47d30046be0be45b387cba71a15b22835882b00feae18360e47f",
+    "hard": "fd1b1d3f21fa74e869ead54d88e8f47c0dc02babf968154695fead9f4992fd21",
+    "expert": "4934ad28fe4ccce4818e575bfde0c6962bdd7ecce37a381492b36e374db80817",
+    "overkill": "6655b1faf7ec1ba6545b97d733c7391f3e99bbea3f1428eb0febf1f9624be987"
+  },
+  "official": [],
+  "references": [],
+  "freeForAll": {
+    "tanks": [
+      {
+        "id": "easy",
+        "wins": 3,
+        "damage": 14
+      },
+      {
+        "id": "medium",
+        "wins": 0,
+        "damage": 208
+      },
+      {
+        "id": "hard",
+        "wins": 11,
+        "damage": 208
+      },
+      {
+        "id": "expert",
+        "wins": 13,
+        "damage": 253
+      },
+      {
+        "id": "overkill",
+        "wins": 36,
+        "damage": 270
+      }
+    ],
+    "games": 80,
+    "ties": 17,
+    "stalemates": 28,
+    "totalTicks": 9273,
+    "blocked": 600,
+    "longestBlock": 2
+  },
+  "elapsedSeconds": 7.112177
+}

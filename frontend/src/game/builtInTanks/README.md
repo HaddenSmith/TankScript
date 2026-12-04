@@ -6,11 +6,26 @@ Overkill entry**, not a sixth tank. Names, IDs and colors remain unchanged.
 
 | Tank | Intended difficulty and personality |
 | --- | --- |
-| Firefly (Easy) | Predictable pursuit and a scanning, single-shot turret. Avoids known obstacles but ignores bullets and pickups. No pathfinding. |
-| Bloodhound (Medium) | Nearest-enemy aiming, direct pursuit, local wall avoidance and short-range bullet dodges. Still makes noisy movement and aiming decisions. |
-| Sidewinder (Hard) | Reactive duelist. Finds reachable firing lanes, compares walking around cover with breaking weak walls, and pursues nearby useful pickups. |
-| Prism (Expert) | Survival tactician. Scores all seven actions against bullet paths, enemy guns, turret preparation, cover, escape space and healing. |
-| Checkmate (Overkill) | Predictive attacker. Weighs likely opponent actions, sets close-range traps, prioritizes accessible wounded enemies and searches two further escape decisions. |
+| Firefly (Easy) | Predictable first-target pursuit. Pauses to watch its one shot in flight, scans left to aim, and ignores hostile bullets and pickups. A blind step can escape a blocked move. |
+| Bloodhound (Medium) | Nearest-enemy aiming and direct pursuit. Can dodge an approaching projectile while aiming, but prefers a ready shot. Only collects adjacent useful pickups; no pathfinding or leading fire. |
+| Sidewinder (Hard) | Reactive duelist. Routes around cover, breaks weak walls, avoids two-tick bullet threats and seeks nearby pickups. Changes approach after a contested move and occasionally fires ahead of a likely approach. |
+| Prism (Expert) | Scores all seven actions against three-tick bullet paths, enemy guns, turret preparation, escape space and healing. Prioritizes accessible weakened enemies and protects close finishing shots. |
+| Checkmate (Overkill) | Predicts possible replies and close-range firing traps, searches future escapes, and weighs health trades. Uses reachable approaches, pickup races, visible firing pressure and crossfire exposure to select a fight. |
+
+All movement remains legal against the current visible arena. The new
+`lastMoveBlocked` / `lastMoveBlockedReason` values describe the previous completed
+tick. Hard and above penalize a recently contested approach instead of repeatedly
+entering the same empty square as an enemy. They continue rebuilding routes from
+current walls; Checkmate also strengthens its route preference after a wall block
+and favors escape space after a boundary impact. No tank receives extra health,
+damage, movement speed, commands or hidden information.
+
+Checkmate's adaptation is **stateless**, not opponent identification or learning.
+It uses current health, gun orientation, captured bullet speeds, visible shot
+counts and legal escape cells. A nearby opponent's newest visible shot gives a
+weak hint about lateral movement since firing; it is not a measured velocity.
+Names, difficulty labels, opponent source and pending actions are never inspected.
+Its models can be wrong, and similarly defensive opponents can still draw.
 
 Hard, Expert and Checkmate share ordinary editable functions from `tacticalCode.js`;
 their decision policies remain separate. Navigation visits at most the arena's
@@ -61,5 +76,7 @@ A normal reviewed production build and deployment delivers the updated programs
 on the next page load. There is no official-tank MongoDB seeding or migration to
 run, and no database records were updated. Player-saved copies keep their source.
 
-See the [evaluation report](../../../../benchmarks/OFFICIAL-TANKS.md) for results,
-runtime checks, reproducible commands and the remaining difficulty limitations.
+See the [current balance report](../../../../benchmarks/OFFICIAL-BALANCE.md) for
+paired before/after results, independent seeds, runtime checks and limitations.
+The [earlier wall/pickup review](../../../../benchmarks/OFFICIAL-TANKS.md) remains
+available as historical context.
